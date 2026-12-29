@@ -1,0 +1,3381 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planificador Semanal de Rendimiento · Guillermo Moreno</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter y Roboto Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=Roboto+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* ==========================================================================
+       SISTEMA DE DISEÑO EDITORIAL DUAL (CLARO / OSCURO)
+       Sin blanco puro (#FFFFFF) ni negro puro (#000000)
+       ========================================================================== */
+    :root {
+      --primary: #229A8E;
+      --primary-hover: #1C8278;
+      --primary-soft: rgba(34, 154, 142, 0.13);
+      --accent-amber: #E8A33D;
+      --accent-amber-soft: rgba(232, 163, 61, 0.15);
+      --accent-terracotta: #DF7356;
+      --accent-terracotta-soft: rgba(223, 115, 86, 0.15);
+
+      /* Modo Claro */
+      --bg-main: #F4F9F8;
+      --bg-surface: #E4F0EE;
+      --bg-card: #EDF5F4;
+      --bg-input: #F4F9F8;
+      --border-subtle: #CDE2DF;
+      --text-main: #132628;
+      --text-secondary: #4E676A;
+      --shadow-card: 0 2px 10px rgba(19, 38, 40, 0.04);
+      --shadow-modal: 0 20px 45px rgba(19, 38, 40, 0.18);
+    }
+
+    [data-theme="dark"] {
+      --bg-main: #0E1E20;
+      --bg-surface: #13272A;
+      --bg-card: #182E31;
+      --bg-input: #0E1E20;
+      --border-subtle: #254347;
+      --text-main: #EFF5F4;
+      --text-secondary: #8CA6A9;
+      --shadow-card: 0 4px 16px rgba(6, 16, 18, 0.35);
+      --shadow-modal: 0 24px 55px rgba(4, 12, 14, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      margin: 0;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .font-mono-num {
+      font-family: 'Roboto Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Superficies y tarjetas */
+    .surface-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+    }
+
+    .card-elevated {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.25s ease;
+    }
+
+    .card-elevated:hover {
+      border-color: rgba(34, 154, 142, 0.45);
+    }
+
+    .text-muted {
+      color: var(--text-secondary);
+    }
+
+    .divider-line {
+      border-color: var(--border-subtle);
+    }
+
+    /* Barra vertical clínica junto a titulares */
+    .title-accent-bar {
+      width: 4px;
+      border-radius: 999px;
+      background-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* Inputs y selects */
+    .field-input {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 12px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(34, 154, 142, 0.18);
+    }
+
+    /* Botones */
+    .btn-primary {
+      background-color: var(--primary);
+      color: #EFF5F4;
+      border-radius: 12px;
+      font-weight: 600;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      font-weight: 500;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary);
+    }
+
+    /* Pestañas de navegación */
+    .nav-tab {
+      color: var(--text-secondary);
+      border-radius: 12px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-main);
+      background-color: var(--bg-surface);
+    }
+
+    .nav-tab.active {
+      background-color: var(--primary);
+      color: #EFF5F4;
+    }
+
+    /* Checkbox personalizado con micro-interacción */
+    .custom-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border-subtle);
+      border-radius: 6px;
+      background-color: var(--bg-input);
+      cursor: pointer;
+      display: inline-grid;
+      place-content: center;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .custom-check:hover {
+      border-color: var(--primary);
+    }
+
+    .custom-check:checked {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      transform: scale(1.05);
+    }
+
+    .custom-check:checked::after {
+      content: "";
+      width: 10px;
+      height: 6px;
+      border-left: 2px solid #EFF5F4;
+      border-bottom: 2px solid #EFF5F4;
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+
+    /* Estado de tarea completada */
+    .task-done {
+      opacity: 0.65;
+      transition: opacity 0.2s ease;
+    }
+
+    .task-done .task-title {
+      text-decoration: line-through;
+      text-decoration-color: var(--primary);
+    }
+
+    /* Pastillas de categoría */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.68rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .pill-primary {
+      background-color: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .pill-amber {
+      background-color: var(--accent-amber-soft);
+      color: #B67818;
+    }
+
+    [data-theme="dark"] .pill-amber {
+      color: var(--accent-amber);
+    }
+
+    .pill-terracotta {
+      background-color: var(--accent-terracotta-soft);
+      color: #BC4D31;
+    }
+
+    [data-theme="dark"] .pill-terracotta {
+      color: var(--accent-terracotta);
+    }
+
+    .pill-neutral {
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Barras de progreso */
+    .progress-track {
+      background-color: var(--bg-surface);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      background-color: rgba(14, 30, 32, 0.62);
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      box-shadow: var(--shadow-modal);
+    }
+
+    /* Toast */
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow-modal);
+      font-size: 0.875rem;
+      font-weight: 500;
+      pointer-events: auto;
+      animation: slideInToast 0.25s ease forwards;
+    }
+
+    @keyframes slideInToast {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-main);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-subtle);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       CABECERA PRINCIPAL Y NAVEGACIÓN
+       ======================================================================== -->
+  <header class="sticky top-0 z-30 border-b divider-line" style="background-color: var(--bg-main);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Título y datos clave del deportista -->
+        <div class="flex items-start gap-3">
+          <div class="title-accent-bar h-12 mt-0.5"></div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+                Planificador Semanal de Rendimiento
+              </h1>
+              <span class="pill pill-primary">GUILLERMO MORENO · APTO CPET</span>
+            </div>
+            <p id="header-athlete-summary" class="text-xs sm:text-sm text-muted mt-0.5 font-mono-num">
+              30 años · 181 cm · 78.5 kg · VO₂máx 46 ml/kg/min · VT1 6:15/km (132 lpm) · VT2 4:24/km (168 lpm) · VAM 3:30/km
+            </p>
+          </div>
+        </div>
+
+        <!-- Controles derechos -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <button
+            id="btn-theme-toggle"
+            type="button"
+            class="btn-secondary px-3 py-2 text-xs sm:text-sm inline-flex items-center gap-2"
+            title="Cambiar tema claro/oscuro"
+          >
+            <span id="theme-icon" aria-hidden="true"></span>
+            <span id="theme-label">Modo Oscuro</span>
+          </button>
+
+          <button
+            id="btn-reset-week"
+            type="button"
+            class="btn-secondary px-3 py-2 text-xs sm:text-sm inline-flex items-center gap-2"
+            title="Reiniciar todos los checkmarks de la semana"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Reiniciar semana</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pestañas de navegación -->
+      <nav class="mt-4 flex flex-wrap gap-2" aria-label="Navegación principal">
+        <button type="button" class="nav-tab active px-4 py-2 text-sm" data-tab="calendar">
+          Calendario Semanal
+        </button>
+        <button type="button" class="nav-tab px-4 py-2 text-sm" data-tab="guide">
+          Guía de Entrenamientos
+        </button>
+        <button type="button" class="nav-tab px-4 py-2 text-sm" data-tab="macros">
+          Calculadora de Macros
+        </button>
+        <button type="button" class="nav-tab px-4 py-2 text-sm" data-tab="races">
+          Carreras 2027
+        </button>
+        <button type="button" class="nav-tab px-4 py-2 text-sm" data-tab="profile">
+          Perfil CPET y Protocolos
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       CONTENIDO PRINCIPAL
+       ======================================================================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- FRANJA DE KPIs SEMANALES (SIEMPRE VISIBLE) -->
+    <section aria-label="Resumen semanal de indicadores" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+      <!-- KPI 1: Cumplimiento Semanal -->
+      <div class="card-elevated p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-muted">Cumplimiento</span>
+          <span id="kpi-compliance-pct" class="font-mono-num text-lg font-bold" style="color: var(--primary);">0%</span>
+        </div>
+        <div class="mt-3">
+          <div class="progress-track h-2 w-full">
+            <div id="kpi-compliance-bar" class="progress-fill" style="width: 0%; background-color: var(--primary);"></div>
+          </div>
+          <p id="kpi-compliance-detail" class="text-xs text-muted mt-1.5 font-mono-num">0 / 0 tareas</p>
+        </div>
+      </div>
+
+      <!-- KPI 2: Racha de IMT -->
+      <div class="card-elevated p-4 flex flex-col justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">IMT · Inspiratorio</span>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-imt-count" class="font-mono-num text-2xl font-bold">0 / 7</span>
+          <span class="text-xs text-muted">días</span>
+        </div>
+        <p class="text-xs text-muted mt-1">1 sesión/día (2×30 · 50% PIM)</p>
+      </div>
+
+      <!-- KPI 3: Sesiones de Pliometría -->
+      <div class="card-elevated p-4 flex flex-col justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Pliometría</span>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-plyo-count" class="font-mono-num text-2xl font-bold">0 / 2</span>
+          <span class="text-xs text-muted">sesiones</span>
+        </div>
+        <p id="kpi-plyo-phase-label" class="text-xs text-muted mt-1">Fase 1: Base elástica</p>
+      </div>
+
+      <!-- KPI 4: Media de Descanso -->
+      <div class="card-elevated p-4 flex flex-col justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Media Descanso</span>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="kpi-sleep-avg" class="font-mono-num text-2xl font-bold">0.0h</span>
+          <span id="kpi-sleep-target" class="font-mono-num text-xs text-muted">/ 8.1h obj.</span>
+        </div>
+        <p id="kpi-sleep-status" class="text-xs text-muted mt-1">Meta: 7.5–8.5h/noche</p>
+      </div>
+
+      <!-- KPI 5: Próxima Carrera 2027 -->
+      <div class="card-elevated p-4 flex flex-col justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">Próxima Carrera 2027</span>
+        <div class="mt-2">
+          <p id="kpi-next-race-name" class="text-sm font-bold truncate">Sin carreras</p>
+          <p id="kpi-next-race-countdown" class="font-mono-num text-xs mt-1" style="color: var(--primary);">—</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         MÓDULO 1: CALENDARIO SEMANAL INTERACTIVO
+         ====================================================================== -->
+    <section id="view-calendar" class="space-y-5">
+      <!-- Barra de configuración rápida de microciclo y fase pliométrica -->
+      <div class="card-elevated p-4 grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+        <div class="lg:col-span-5">
+          <label for="week-template-select" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+            Plantilla de semana (Ciclo 5 sem + Microciclo A/B)
+          </label>
+          <select id="week-template-select" class="field-input w-full px-3 py-2 text-xs sm:text-sm">
+            <option value="current_15k">Semana Actual · 15 km Z2 + Microciclo A (Rodilla Bilat / Cadera Unilat)</option>
+            <option value="s1_umbral_a">Ciclo Sem. 1 · Umbral VT2 (3×8' a 4:24/km) + Microciclo A</option>
+            <option value="s2_vo2_b">Ciclo Sem. 2 · VO₂máx (4×4' a 3:55/km) + Microciclo B</option>
+            <option value="s3_tempo_a">Ciclo Sem. 3 · Resistencia Tempo (4:36–4:48/km) + Microciclo A</option>
+            <option value="s4_vam_b">Ciclo Sem. 4 · Potencia VAM (30"/30" a 3:30–3:38/km) + Microciclo B</option>
+            <option value="s5_fatiga21k_a">Ciclo Sem. 5 · Fatiga 21k (3×2000m a 4:30–4:36/km) + Microciclo A</option>
+          </select>
+        </div>
+
+        <div class="lg:col-span-4">
+          <label for="plyo-phase-select" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+            Fase de pliometría (en sesiones de Fuerza)
+          </label>
+          <select id="plyo-phase-select" class="field-input w-full px-3 py-2 text-xs sm:text-sm">
+            <option value="fase1">Fase 1 (Ene · Base elástica · 40–60 cont.)</option>
+            <option value="fase2">Fase 2 (Feb–Mar · Potencia reactiva · 60–80 cont.)</option>
+            <option value="fase3">Fase 3 (Mar–Abr · Transferencia 21k · 30–50 cont.)</option>
+            <option value="descarga">Descarga / Tapering pre-carrera (Pogo 2×8)</option>
+          </select>
+        </div>
+
+        <div class="lg:col-span-3 flex gap-2">
+          <button id="btn-apply-template" type="button" class="btn-primary w-full px-3 py-2 text-xs sm:text-sm">
+            Cargar semana
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de filtros del calendario + Constancia IMT 7 días -->
+      <div class="surface-panel p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-muted mr-1">Vista:</span>
+          <button type="button" class="day-filter-btn nav-tab active px-3 py-1.5 text-xs" data-day="all">Semana completa</button>
+          <button type="button" class="day-filter-btn nav-tab px-2.5 py-1.5 text-xs" data-day="0">Lun</button>
+          <button type="button" class="day-filter-btn nav-tab px-2.5 py-1.5 text-xs" data-day="1">Mar</button>
+          <button type="button" class="day-filter-btn nav-tab px-2.5 py-1.5 text-xs" data-day="2">Mié</button>
+          <button type="button" class="day-filter-btn nav-tab px-2.5 py-1.5 text-xs" data-day="3">Jue</button>
+          <button type="button" class="day-filter-btn nav-tab px-2.5 py-1.5 text-xs" data-day="4">Vie</button>
+          <button type="button" class="day-filter-btn nav-tab px-2.5 py-1.5 text-xs" data-day="5">Sáb</button>
+          <button type="button" class="day-filter-btn nav-tab px-2.5 py-1.5 text-xs" data-day="6">Dom</button>
+        </div>
+
+        <!-- Indicador visual de constancia diaria de IMT (7 puntos L-D) -->
+        <div class="flex items-center gap-3">
+          <span class="text-xs font-semibold text-muted">Constancia IMT (L–D):</span>
+          <div id="imt-week-dots" class="flex items-center gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Cuadrícula de días -->
+      <div id="calendar-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"></div>
+    </section>
+
+    <!-- ======================================================================
+         MÓDULO 2: CALCULADORA DE MACROS POR COMIDAS
+         ====================================================================== -->
+    <section id="view-macros" class="hidden space-y-6">
+      <!-- Encabezado y selector de día -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="title-accent-bar h-8"></div>
+          <div>
+            <h2 class="text-xl font-bold">Calculadora de Macros · Recomposición Corporal</h2>
+            <p class="text-xs sm:text-sm text-muted">
+              Objetivo fijo: <span class="font-mono-num font-semibold">2.450 kcal/día</span> (GETD ~2.785 kcal · déficit ~330 kcal · P 160g / C 295g / G 70g)
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 surface-panel p-1.5">
+          <button type="button" class="macro-day-btn nav-tab active px-3 py-1.5 text-xs" data-day="0">Lun</button>
+          <button type="button" class="macro-day-btn nav-tab px-3 py-1.5 text-xs" data-day="1">Mar</button>
+          <button type="button" class="macro-day-btn nav-tab px-3 py-1.5 text-xs" data-day="2">Mié</button>
+          <button type="button" class="macro-day-btn nav-tab px-3 py-1.5 text-xs" data-day="3">Jue</button>
+          <button type="button" class="macro-day-btn nav-tab px-3 py-1.5 text-xs" data-day="4">Vie</button>
+          <button type="button" class="macro-day-btn nav-tab px-3 py-1.5 text-xs" data-day="5">Sáb</button>
+          <button type="button" class="macro-day-btn nav-tab px-3 py-1.5 text-xs" data-day="6">Dom</button>
+        </div>
+      </div>
+
+      <!-- Aviso dinámico para días de tirada larga o series -->
+      <div id="macro-day-context-banner" class="surface-panel p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+
+      <!-- Panel superior de resumen diario + Gráfico SVG -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+        <!-- 3 Tarjetas de progreso de macros + objetivos editables -->
+        <div class="lg:col-span-8 card-elevated p-5 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 id="macro-current-day-title" class="text-base font-bold">Resumen del Lunes</h3>
+              <p class="text-xs text-muted">Reparte los 160 g de proteína en 3–4 tomas de ~40–50 g. Ajustable si calibras en 3 semanas.</p>
+            </div>
+            <button id="btn-toggle-macro-targets" type="button" class="btn-secondary px-3 py-1.5 text-xs">
+              Editar objetivos
+            </button>
+          </div>
+
+          <!-- Editor rápido de objetivos (oculto por defecto) -->
+          <form id="form-macro-targets" class="hidden surface-panel p-4 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-semibold text-muted mb-1">Proteína (g)</label>
+              <input id="target-protein" type="number" min="20" max="400" step="1" class="field-input w-full px-3 py-2 text-sm font-mono-num" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-muted mb-1">Carbohidratos (g)</label>
+              <input id="target-carbs" type="number" min="20" max="800" step="1" class="field-input w-full px-3 py-2 text-sm font-mono-num" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-muted mb-1">Grasas (g)</label>
+              <input id="target-fats" type="number" min="15" max="250" step="1" class="field-input w-full px-3 py-2 text-sm font-mono-num" />
+            </div>
+            <button type="submit" class="btn-primary px-4 py-2 text-sm">Guardar</button>
+          </form>
+
+          <!-- 3 Barras de progreso -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- Proteínas -->
+            <div class="surface-panel p-4">
+              <div class="flex items-center justify-between text-xs font-semibold">
+                <span style="color: var(--primary);">Proteínas (2.0 g/kg)</span>
+                <span id="macro-p-pct" class="font-mono-num">0%</span>
+              </div>
+              <div class="mt-2 font-mono-num text-lg font-bold">
+                <span id="macro-p-cur">0</span><span class="text-xs font-normal text-muted"> / <span id="macro-p-obj">160</span> g</span>
+              </div>
+              <div class="progress-track h-2 mt-2.5">
+                <div id="macro-p-bar" class="progress-fill" style="width: 0%; background-color: var(--primary);"></div>
+              </div>
+            </div>
+
+            <!-- Carbohidratos -->
+            <div class="surface-panel p-4">
+              <div class="flex items-center justify-between text-xs font-semibold">
+                <span style="color: var(--accent-amber);">Carbohidratos (3.8 g/kg)</span>
+                <span id="macro-c-pct" class="font-mono-num">0%</span>
+              </div>
+              <div class="mt-2 font-mono-num text-lg font-bold">
+                <span id="macro-c-cur">0</span><span class="text-xs font-normal text-muted"> / <span id="macro-c-obj">295</span> g</span>
+              </div>
+              <div class="progress-track h-2 mt-2.5">
+                <div id="macro-c-bar" class="progress-fill" style="width: 0%; background-color: var(--accent-amber);"></div>
+              </div>
+            </div>
+
+            <!-- Grasas -->
+            <div class="surface-panel p-4">
+              <div class="flex items-center justify-between text-xs font-semibold">
+                <span style="color: var(--accent-terracotta);">Grasas (0.9 g/kg)</span>
+                <span id="macro-f-pct" class="font-mono-num">0%</span>
+              </div>
+              <div class="mt-2 font-mono-num text-lg font-bold">
+                <span id="macro-f-cur">0</span><span class="text-xs font-normal text-muted"> / <span id="macro-f-obj">70</span> g</span>
+              </div>
+              <div class="progress-track h-2 mt-2.5">
+                <div id="macro-f-bar" class="progress-fill" style="width: 0%; background-color: var(--accent-terracotta);"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Barra apilada proporcional -->
+          <div>
+            <div class="flex items-center justify-between text-xs text-muted mb-1.5">
+              <span>Reparto calórico proporcional (Meta: 26% P · 48% C · 26% G)</span>
+              <span id="macro-kcal-summary" class="font-mono-num font-semibold" style="color: var(--text-main);">0 / 2450 kcal</span>
+            </div>
+            <div class="progress-track h-3 w-full flex">
+              <div id="stack-p" class="h-full transition-all duration-300" style="width: 0%; background-color: var(--primary);"></div>
+              <div id="stack-c" class="h-full transition-all duration-300" style="width: 0%; background-color: var(--accent-amber);"></div>
+              <div id="stack-f" class="h-full transition-all duration-300" style="width: 0%; background-color: var(--accent-terracotta);"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gráfico circular SVG limpio -->
+        <div class="lg:col-span-4 card-elevated p-5 flex flex-col items-center justify-center">
+          <div class="relative w-40 h-40">
+            <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="var(--bg-surface)" stroke-width="14"></circle>
+              <circle id="donut-p" cx="60" cy="60" r="46" fill="none" stroke="var(--primary)" stroke-width="14" stroke-dasharray="0 289.03" stroke-dashoffset="0" stroke-linecap="butt"></circle>
+              <circle id="donut-c" cx="60" cy="60" r="46" fill="none" stroke="var(--accent-amber)" stroke-width="14" stroke-dasharray="0 289.03" stroke-dashoffset="0" stroke-linecap="butt"></circle>
+              <circle id="donut-f" cx="60" cy="60" r="46" fill="none" stroke="var(--accent-terracotta)" stroke-width="14" stroke-dasharray="0 289.03" stroke-dashoffset="0" stroke-linecap="butt"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span id="donut-total-kcal" class="font-mono-num text-xl font-bold">0</span>
+              <span class="text-[11px] uppercase tracking-wider text-muted">kcal</span>
+            </div>
+          </div>
+          <div class="mt-4 flex flex-wrap justify-center gap-3 text-xs font-mono-num">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--primary);"></span>
+              P <span id="donut-p-share">0%</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--accent-amber);"></span>
+              C <span id="donut-c-share">0%</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--accent-terracotta);"></span>
+              G <span id="donut-f-share">0%</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulario ágil para añadir alimentos -->
+      <div class="card-elevated p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="text-base font-bold">Añadir alimento a una comida</h3>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-quick-dates" type="button" class="btn-secondary px-3 py-1.5 text-xs inline-flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full" style="background-color: var(--accent-amber);"></span>
+              + Añadir dátiles pre-entreno del día
+            </button>
+            <button id="btn-quick-gel" type="button" class="btn-secondary px-3 py-1.5 text-xs inline-flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full" style="background-color: var(--primary);"></span>
+              + Gel 226ers (55g CHO)
+            </button>
+            <button id="btn-toggle-custom-food" type="button" class="btn-secondary px-3 py-1.5 text-xs">
+              + Crear alimento personalizado
+            </button>
+          </div>
+        </div>
+
+        <!-- Formulario principal de adición -->
+        <form id="form-add-food" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div class="md:col-span-3">
+            <label class="block text-xs font-semibold text-muted mb-1">Comida</label>
+            <select id="food-meal-select" class="field-input w-full px-3 py-2.5 text-sm">
+              <option value="Desayuno">Desayuno</option>
+              <option value="Pre-entreno">Pre-entreno / Intra</option>
+              <option value="Comida">Comida</option>
+              <option value="Merienda">Merienda / Post</option>
+              <option value="Cena">Cena</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-5">
+            <label class="block text-xs font-semibold text-muted mb-1">Alimento</label>
+            <select id="food-item-select" class="field-input w-full px-3 py-2.5 text-sm"></select>
+          </div>
+
+          <div class="md:col-span-2">
+            <label id="food-qty-label" class="block text-xs font-semibold text-muted mb-1">Cantidad (g)</label>
+            <input id="food-qty-input" type="number" min="0.5" step="0.5" value="100" class="field-input w-full px-3 py-2.5 text-sm font-mono-num" required />
+          </div>
+
+          <div class="md:col-span-2">
+            <button type="submit" class="btn-primary w-full px-4 py-2.5 text-sm">Añadir</button>
+          </div>
+        </form>
+
+        <!-- Vista previa en tiempo real -->
+        <div id="food-preview" class="surface-panel px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-muted">Vista previa del alimento seleccionado:</span>
+          <div class="font-mono-num flex flex-wrap gap-3">
+            <span style="color: var(--primary);">P: <strong id="prev-p">0g</strong></span>
+            <span style="color: var(--accent-amber);">C: <strong id="prev-c">0g</strong></span>
+            <span style="color: var(--accent-terracotta);">G: <strong id="prev-f">0g</strong></span>
+            <span><strong id="prev-kcal">0 kcal</strong></span>
+          </div>
+        </div>
+
+        <!-- Desplegable: Crear alimento personalizado -->
+        <form id="form-custom-food" class="hidden surface-panel p-4 space-y-3 border-t divider-line">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold">Nuevo alimento personalizado</h4>
+            <button type="button" id="btn-close-custom-food" class="text-xs text-muted hover:underline">Cerrar</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-semibold text-muted mb-1">Nombre</label>
+              <input id="cf-name" type="text" placeholder="Ej. Pan de centeno" class="field-input w-full px-3 py-2 text-sm" required />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-muted mb-1">Base</label>
+              <select id="cf-unit" class="field-input w-full px-3 py-2 text-sm">
+                <option value="100g">Por 100g</option>
+                <option value="ud">Por unidad</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-muted mb-1">Proteína (g)</label>
+              <input id="cf-p" type="number" min="0" step="0.1" value="0" class="field-input w-full px-3 py-2 text-sm font-mono-num" required />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-muted mb-1">Carbos (g)</label>
+              <input id="cf-c" type="number" min="0" step="0.1" value="0" class="field-input w-full px-3 py-2 text-sm font-mono-num" required />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-muted mb-1">Grasas (g)</label>
+              <input id="cf-f" type="number" min="0" step="0.1" value="0" class="field-input w-full px-3 py-2 text-sm font-mono-num" required />
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="btn-primary px-4 py-2 text-xs">Guardar en base de datos</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Listado agrupado por comidas -->
+      <div id="meals-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ======================================================================
+         MÓDULO 3: CALENDARIO DE CARRERAS 2027
+         ====================================================================== -->
+    <section id="view-races" class="hidden space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="title-accent-bar h-8"></div>
+        <div>
+          <h2 class="text-xl font-bold">Calendario de Carreras 2027</h2>
+          <p class="text-xs sm:text-sm text-muted">Hoja de ruta hacia la Media Maratón de abril 2027 (PB actual: 1:39:20 · 10K PB: 44:35)</p>
+        </div>
+      </div>
+
+      <!-- Formulario para añadir carrera 2027 -->
+      <form id="form-add-race" class="card-elevated p-5 space-y-4">
+        <h3 class="text-base font-bold">Añadir carrera a la temporada 2027</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+          <div class="lg:col-span-4">
+            <label class="block text-xs font-semibold text-muted mb-1">Nombre de la carrera</label>
+            <input id="race-name" type="text" placeholder="Ej. Media Maratón de Madrid" class="field-input w-full px-3 py-2.5 text-sm" required />
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-semibold text-muted mb-1">Fecha (2027)</label>
+            <input id="race-date" type="date" min="2027-01-01" max="2027-12-31" value="2027-05-16" class="field-input w-full px-3 py-2.5 text-sm font-mono-num" required />
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-semibold text-muted mb-1">Distancia</label>
+            <select id="race-distance" class="field-input w-full px-3 py-2.5 text-sm">
+              <option value="5K">5K</option>
+              <option value="10K">10K</option>
+              <option value="11K">11K</option>
+              <option value="Media Maratón 21K" selected>Media Maratón 21K</option>
+              <option value="Maratón 42K">Maratón 42K</option>
+              <option value="Trail">Trail</option>
+              <option value="Otra">Otra</option>
+            </select>
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-semibold text-muted mb-1">Km (opcional)</label>
+            <input id="race-km" type="number" min="1" max="200" step="0.1" placeholder="Ej. 21.1" class="field-input w-full px-3 py-2.5 text-sm font-mono-num" />
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-xs font-semibold text-muted mb-1">Prioridad</label>
+            <select id="race-priority" class="field-input w-full px-3 py-2.5 text-sm">
+              <option value="A">Objetivo A — Principal</option>
+              <option value="B">Objetivo B — Secundaria</option>
+              <option value="Test">Test / Preparatoria</option>
+            </select>
+          </div>
+          <div class="lg:col-span-9">
+            <label class="block text-xs font-semibold text-muted mb-1">Ritmo objetivo / Estrategia nutricional</label>
+            <input id="race-notes" type="text" placeholder="Ej. Ritmo 4:30/km · 3 geles 226ers (min 30, 60, 85)" class="field-input w-full px-3 py-2.5 text-sm" />
+          </div>
+          <div class="lg:col-span-3 flex items-end">
+            <button type="submit" class="btn-primary w-full px-4 py-2.5 text-sm">Añadir carrera 2027</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Listado de carreras -->
+      <div id="races-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ======================================================================
+         MÓDULO 4: PERFIL PERSONAL, DATOS CPET Y PROTOCOLOS
+         ====================================================================== -->
+    <section id="view-profile" class="hidden space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="title-accent-bar h-8"></div>
+        <div>
+          <h2 class="text-xl font-bold">Perfil Fisiológico (CPET i-Shape UEM) y Protocolos</h2>
+          <p class="text-xs sm:text-sm text-muted">Datos antropométricos, umbrales ventilatorios de laboratorio (15/06/2026) y calibración nutricional</p>
+        </div>
+      </div>
+
+      <!-- Fila 1: Datos personales + Control de peso/cintura -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 card-elevated p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold">Datos Personales y Cardiología Deportiva</h3>
+            <span class="pill pill-primary">APTO SIN RESTRICCIONES</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="surface-panel p-3">
+              <span class="text-muted block">Deportista</span>
+              <strong class="text-sm mt-0.5 block">Guillermo Moreno</strong>
+            </div>
+            <div class="surface-panel p-3">
+              <span class="text-muted block">Edad / Nac.</span>
+              <strong class="font-mono-num text-sm mt-0.5 block">30 años (18/02/96)</strong>
+            </div>
+            <div class="surface-panel p-3">
+              <span class="text-muted block">Altura / Peso</span>
+              <strong id="profile-weight-display" class="font-mono-num text-sm mt-0.5 block">181 cm · 78.5 kg</strong>
+            </div>
+            <div class="surface-panel p-3">
+              <span class="text-muted block">Marcas PB</span>
+              <strong class="font-mono-num text-sm mt-0.5 block">10K 44:35 · 21K 1:39:20</strong>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="surface-panel p-3">
+              <span class="text-muted block">VO₂máx (CPET)</span>
+              <strong class="font-mono-num text-sm mt-0.5 block" style="color: var(--primary);">46.0 ml/kg/min</strong>
+              <span class="text-[11px] text-muted">3.59 L/min (P50–P75)</span>
+            </div>
+            <div class="surface-panel p-3">
+              <span class="text-muted block">Pulso O₂ máx</span>
+              <strong class="font-mono-num text-sm mt-0.5 block">19.9 ml/lat</strong>
+              <span class="text-[11px] text-muted">FEVI 60% · Corazón atleta</span>
+            </div>
+            <div class="surface-panel p-3">
+              <span class="text-muted block">Ventilación V/Q</span>
+              <strong class="font-mono-num text-sm mt-0.5 block">Slope 25.1</strong>
+              <span class="text-[11px] text-muted">VE máx 129 L/min · C1</span>
+            </div>
+            <div class="surface-panel p-3">
+              <span class="text-muted block">Recuperación FC</span>
+              <strong class="font-mono-num text-sm mt-0.5 block">-53 lpm (2')</strong>
+              <span class="text-[11px] text-muted">Caída VO₂: 90 s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calibración de recomposición corporal (Peso y cintura editables) -->
+        <div class="lg:col-span-5 card-elevated p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold">Calibración (3 semanas)</h3>
+            <span class="pill pill-amber">Déficit -330 kcal/día</span>
+          </div>
+          <form id="form-profile-metrics" class="grid grid-cols-2 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-semibold text-muted mb-1">Peso medio semanal (kg)</label>
+              <input id="input-weight" type="number" min="45" max="140" step="0.1" class="field-input w-full px-3 py-2 text-sm font-mono-num" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-muted mb-1">Cintura ombligo (cm)</label>
+              <input id="input-waist" type="number" min="50" max="150" step="0.5" placeholder="Ej. 83.0" class="field-input w-full px-3 py-2 text-sm font-mono-num" />
+            </div>
+            <div class="col-span-2 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-muted">GETD ~2.785 kcal · NEAT ~6.350 pasos reales + 4h/sem entreno</span>
+              <button type="submit" class="btn-primary px-4 py-1.5 text-xs shrink-0">Actualizar</button>
+            </div>
+          </form>
+          <div class="surface-panel p-3 text-xs space-y-1 text-muted">
+            <p><strong style="color: var(--primary);">Ritmo ideal:</strong> -0.25 a -0.35 kg/sem manteniendo cargas en fuerza.</p>
+            <p><strong>Ajuste:</strong> si bajas &gt;0.5 kg/sem → +150 kcal CHO (2.600). Si no hay cambio en 3 sem → -150 kcal (2.300) o subir volumen Z2.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fila 2: Tabla de Zonas Fisiológicas y Calorimetría -->
+      <div class="card-elevated p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-bold">Zonas de Entrenamiento y Calorimetría Indirecta</h3>
+          <span class="pill pill-terracotta">Prioridad nº 1: Desplazar VT1 &gt; 11–12 km/h</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b divider-line text-muted uppercase tracking-wider">
+                <th class="py-2.5 pr-4">Hito / Zona</th>
+                <th class="py-2.5 px-3">Velocidad (1%)</th>
+                <th class="py-2.5 px-3">Ritmo</th>
+                <th class="py-2.5 px-3">FC (Polar H10)</th>
+                <th class="py-2.5 px-3">% VO₂máx</th>
+                <th class="py-2.5 pl-3">Metabolismo / Uso práctico</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divider-line font-mono-num">
+              <tr>
+                <td class="py-2.5 pr-4 font-sans font-semibold">FAT MÁX (MFO)</td>
+                <td class="py-2.5 px-3">6.8 km/h</td>
+                <td class="py-2.5 px-3">8:49/km</td>
+                <td class="py-2.5 px-3">111 lpm</td>
+                <td class="py-2.5 px-3">38%</td>
+                <td class="py-2.5 pl-3 font-sans text-muted">2.3 kcal/min grasas (37%) · Punto de cruce precoz a 6 km/h</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-4 font-sans font-semibold" style="color: var(--primary);">VT1 · Base Aeróbica (Z2)</td>
+                <td class="py-2.5 px-3">9.6 km/h</td>
+                <td class="py-2.5 px-3 font-bold">6:15–6:19/km</td>
+                <td class="py-2.5 px-3 font-bold">≤ 132 lpm</td>
+                <td class="py-2.5 px-3">65%</td>
+                <td class="py-2.5 pl-3 font-sans text-muted">86% CHO / 14% grasas · Acumular 3–5 h/sem (carrera o bici/remo)</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-4 font-sans font-semibold">Ritmo 21k Controlado (31/01)</td>
+                <td class="py-2.5 px-3">10.9 km/h</td>
+                <td class="py-2.5 px-3">5:30/km</td>
+                <td class="py-2.5 px-3">~149 lpm</td>
+                <td class="py-2.5 px-3">~72%</td>
+                <td class="py-2.5 pl-3 font-sans text-muted">~12–13 kcal/min · &gt;10.2 km/h = 100% glucógeno → geles obligatorios</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-4 font-sans font-semibold" style="color: var(--accent-amber);">Tempo / Ritmo 21k Obj.</td>
+                <td class="py-2.5 px-3">12.5–13.3 km/h</td>
+                <td class="py-2.5 px-3">4:30–4:48/km</td>
+                <td class="py-2.5 px-3">158–165 lpm</td>
+                <td class="py-2.5 px-3">82–87%</td>
+                <td class="py-2.5 pl-3 font-sans text-muted">Resistencia específica y series de fatiga 21k (3×2000m)</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-4 font-sans font-semibold" style="color: var(--accent-terracotta);">VT2 · Umbral (MSSL)</td>
+                <td class="py-2.5 px-3">13.6 km/h</td>
+                <td class="py-2.5 px-3 font-bold">4:24/km</td>
+                <td class="py-2.5 px-3 font-bold">168 lpm</td>
+                <td class="py-2.5 px-3">90%</td>
+                <td class="py-2.5 pl-3 font-sans text-muted">100% glucógeno · 1 sesión/sem (3×8', 3×10' o 2×20') · Ritmo test 11k</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 pr-4 font-sans font-semibold">VAM · Potencia VO₂máx</td>
+                <td class="py-2.5 px-3">17.1 km/h</td>
+                <td class="py-2.5 px-3 font-bold">3:30/km</td>
+                <td class="py-2.5 px-3 font-bold">187 lpm</td>
+                <td class="py-2.5 px-3">100%</td>
+                <td class="py-2.5 pl-3 font-sans text-muted">Pico 17.3 km/h (188 lpm) · HIIT (3:55/km) y microintervalos (3:30–3:38/km)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Fila 3: Protocolos de Pliometría, IMT y Sueño -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card-elevated p-5 space-y-2.5">
+          <h3 class="text-sm font-bold flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--primary);"></span>
+            Periodización Pliométrica
+          </h3>
+          <ul class="text-xs text-muted space-y-2">
+            <li><strong style="color: var(--text-main);">Siempre al inicio de Fuerza</strong> tras movilidad, con SNC fresco (calidad, no fatiga).</li>
+            <li><strong>Fase 1 (Ene · 40–60 cont.):</strong> Pogos bilaterales 3×12–15 + Box Jumps 3×4 | Drop Landings 1 pierna 3×4 + Skater Hops 3×6.</li>
+            <li><strong>Fase 2 (Feb–Mar · 60–80 cont.):</strong> Drop Jumps 3×5 + Broad Jumps 3×4 | Bounding 3×10–12 + Pogos 1 pierna 3×8–10.</li>
+            <li><strong>Fase 3 (Mar–Abr · 30–50 cont.):</strong> Pogos rápidos 3×10 + CMJ 3×4 | Hurdle Hops 3×5 + Skips 3×15m.</li>
+            <li><strong>Tapering (7–10 días pre-21k):</strong> Solo 2×8 Pogos suaves.</li>
+          </ul>
+        </div>
+
+        <div class="card-elevated p-5 space-y-2.5">
+          <h3 class="text-sm font-bold flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--accent-amber);"></span>
+            Dosis IMT (POWERbreathe)
+          </h3>
+          <ul class="text-xs text-muted space-y-2">
+            <li><strong style="color: var(--text-main);">Construcción (Sem. 1–8):</strong> 1 sesión diaria de <strong>2×30 inspiraciones</strong> (rec. 2') al 50% PIM (calibrado a 30RM, RPE 8–9/10), 5–6 días/semana.</li>
+            <li><strong>Técnica:</strong> Vaciar pulmones → inhalación rápida, potente y profunda (1–2 s) → exhalación pasiva.</li>
+            <li><strong>Mantenimiento (desde sem. 8):</strong> 2 días/semana manteniendo carga.</li>
+            <li><strong>Calentamiento agudo pre-series/carrera:</strong> 2×30 suaves al 40% PIM (sin fatiga), 10–15 min antes. Nunca IMT pesado justo antes de correr.</li>
+          </ul>
+        </div>
+
+        <div class="card-elevated p-5 space-y-2.5">
+          <h3 class="text-sm font-bold flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--accent-terracotta);"></span>
+            Sueño y Recuperación (30 años)
+          </h3>
+          <ul class="text-xs text-muted space-y-2">
+            <li><strong style="color: var(--text-main);">Objetivo efectivo:</strong> <strong>7.5 a 8.5 horas/noche</strong> (8–9 h en cama) para proteger síntesis proteica, glucógeno y tendones.</li>
+            <li><strong>Días de calidad / tirada larga:</strong> Apuntar a 8.5 h.</li>
+            <li><strong>Siestas tácticas:</strong> 20–30 min a primera hora de la tarde si hay déficit puntual.</li>
+            <li><strong>Sleep banking:</strong> Sumar +30–60 min/noche las 3–4 noches previas al 21k (31/01), 11k (28/02) y Media Maratón de abril.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         MÓDULO 5: GUÍA DETALLADA DE ENTRENAMIENTOS (CARRERA Y FUERZA)
+         ====================================================================== -->
+    <section id="view-guide" class="hidden space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="title-accent-bar h-9"></div>
+          <div>
+            <h2 class="text-xl font-bold">Guía Detallada de Entrenamientos</h2>
+            <p class="text-xs sm:text-sm text-muted">
+              Explicación paso a paso de tus sesiones de carrera y fuerza con objetivo fisiológico, calentamiento, bloques, ritmos, descansos y vuelta a la calma
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="guide-plyo-badge" class="pill pill-primary">Pliometría: Fase 1</span>
+        </div>
+      </div>
+
+      <!-- Barra de filtros de la guía -->
+      <div class="surface-panel p-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-muted mr-1">Mostrar:</span>
+          <button type="button" class="guide-filter-btn nav-tab active px-3.5 py-1.5 text-xs" data-guide-filter="week">
+            Semana actual (L–D)
+          </button>
+          <button type="button" class="guide-filter-btn nav-tab px-3.5 py-1.5 text-xs" data-guide-filter="running">
+            Carrera · Todas las sesiones
+          </button>
+          <button type="button" class="guide-filter-btn nav-tab px-3.5 py-1.5 text-xs" data-guide-filter="strength">
+            Fuerza · Microciclos A y B
+          </button>
+          <button type="button" class="guide-filter-btn nav-tab px-3.5 py-1.5 text-xs" data-guide-filter="all">
+            Catálogo completo
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs text-muted">
+          <span>Sincronizado con tu plantilla y fase pliométrica</span>
+        </div>
+      </div>
+
+      <!-- Recordatorio de principios fisiológicos clave -->
+      <div id="guide-principles-banner" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="card-elevated p-4 space-y-1.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--primary);"></span>
+            <h3 class="text-sm font-bold">Reglas de oro en Carrera (CPET)</h3>
+          </div>
+          <p class="text-xs text-muted leading-relaxed">
+            Rodajes suaves estrictos a <strong style="color: var(--text-main);">6:15–6:19/km (≤132 lpm)</strong> en Polar H10 para desplazar el VT1. Umbral VT2 clavado en <strong style="color: var(--text-main);">4:24/km (13,6 km/h · ~168 lpm)</strong> y microintervalos VAM en <strong style="color: var(--text-main);">3:30–3:38/km</strong>. En tiradas &gt;75 min, gel 226ers cada 35–45 min.
+          </p>
+        </div>
+        <div class="card-elevated p-4 space-y-1.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--accent-amber);"></span>
+            <h3 class="text-sm font-bold">Reglas de oro en Fuerza (HRT + Pliometría)</h3>
+          </div>
+          <p class="text-xs text-muted leading-relaxed">
+            Pliometría siempre al <strong style="color: var(--text-main);">inicio con el SNC fresco</strong> (calidad, no fatiga). Bloque principal pesado (<strong style="color: var(--text-main);">80–85% 1RM</strong>), bajada excéntrica controlada en 2 s, subida a máxima velocidad intencional y <strong style="color: var(--text-main);">2 minutos de descanso estrictos</strong> para ganar fuerza sin hipertrofia.
+          </p>
+        </div>
+      </div>
+
+      <!-- Contenedor dinámico de tarjetas detalladas -->
+      <div id="guide-content" class="space-y-4"></div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       MODAL: EDITAR DÍA DEL CALENDARIO
+       ======================================================================== -->
+  <div id="modal-edit-day" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="modal-box w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
+      <div class="flex items-center justify-between border-b divider-line pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="title-accent-bar h-6"></div>
+          <h3 id="modal-day-title" class="text-lg font-bold">Editar día</h3>
+        </div>
+        <button type="button" id="btn-close-edit-modal" class="btn-secondary px-2.5 py-1 text-xs">Cerrar</button>
+      </div>
+
+      <form id="form-edit-day" class="space-y-4">
+        <input type="hidden" id="edit-day-index" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-muted mb-1">Tipo de entrenamiento</label>
+            <select id="edit-type" class="field-input w-full px-3 py-2 text-sm">
+              <option value="Fuerza">Fuerza</option>
+              <option value="Rodaje Suave">Rodaje Suave</option>
+              <option value="Series / Calidad">Series / Calidad</option>
+              <option value="Tirada Larga">Tirada Larga</option>
+              <option value="Descanso Activo">Descanso Activo</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-muted mb-1">Horas de sueño objetivo</label>
+            <input id="edit-sleep-target" type="number" min="5" max="12" step="0.5" class="field-input w-full px-3 py-2 text-sm font-mono-num" required />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-muted mb-1">Entrenamiento principal</label>
+          <input id="edit-workout-title" type="text" class="field-input w-full px-3 py-2 text-sm" required />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-muted mb-1">Duración / Detalles de la sesión</label>
+          <input id="edit-workout-details" type="text" class="field-input w-full px-3 py-2 text-sm" />
+        </div>
+
+        <!-- Pliometría -->
+        <div class="surface-panel p-3.5 space-y-2.5">
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input id="edit-plyo-enabled" type="checkbox" class="custom-check" />
+            <span class="text-sm font-semibold">Incluir bloque de pliometría este día</span>
+          </label>
+          <div id="edit-plyo-desc-wrap">
+            <label class="block text-xs font-semibold text-muted mb-1">Ejercicios pliométricos</label>
+            <input id="edit-plyo-desc" type="text" placeholder="Ej. Pogo Jumps 3×12–15 + Box Jumps 3×4" class="field-input w-full px-3 py-2 text-sm" />
+          </div>
+        </div>
+
+        <!-- IMT -->
+        <div>
+          <label class="block text-xs font-semibold text-muted mb-1">Notas de IMT (1 sesión diaria)</label>
+          <input id="edit-imt-note" type="text" class="field-input w-full px-3 py-2 text-sm" />
+        </div>
+
+        <!-- Dátiles pre-entreno -->
+        <div>
+          <label class="block text-xs font-semibold text-muted mb-1">Nutrición pre-entreno (dátiles pequeños — opcional sobrescribir)</label>
+          <input id="edit-dates-custom" type="text" placeholder="Dejar vacío para cálculo automático según tipo" class="field-input w-full px-3 py-2 text-sm" />
+          <p id="edit-dates-auto-hint" class="text-xs text-muted mt-1"></p>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t divider-line">
+          <button type="button" id="btn-cancel-edit-modal" class="btn-secondary px-4 py-2 text-sm">Cancelar</button>
+          <button type="submit" class="btn-primary px-5 py-2 text-sm">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: EDITAR CARRERA 2027
+       ======================================================================== -->
+  <div id="modal-edit-race" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="modal-box w-full max-w-lg p-6 space-y-4">
+      <div class="flex items-center justify-between border-b divider-line pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="title-accent-bar h-6"></div>
+          <h3 class="text-lg font-bold">Editar carrera 2027</h3>
+        </div>
+        <button type="button" id="btn-close-edit-race" class="btn-secondary px-2.5 py-1 text-xs">Cerrar</button>
+      </div>
+      <form id="form-edit-race" class="space-y-3">
+        <input type="hidden" id="edit-race-id" />
+        <div>
+          <label class="block text-xs font-semibold text-muted mb-1">Nombre</label>
+          <input id="edit-race-name" type="text" class="field-input w-full px-3 py-2 text-sm" required />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-muted mb-1">Fecha (2027)</label>
+            <input id="edit-race-date" type="date" min="2027-01-01" max="2027-12-31" class="field-input w-full px-3 py-2 text-sm font-mono-num" required />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-muted mb-1">Prioridad</label>
+            <select id="edit-race-priority" class="field-input w-full px-3 py-2 text-sm">
+              <option value="A">Objetivo A — Principal</option>
+              <option value="B">Objetivo B — Secundaria</option>
+              <option value="Test">Test / Preparatoria</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-muted mb-1">Notas / Estrategia</label>
+          <input id="edit-race-notes" type="text" class="field-input w-full px-3 py-2 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t divider-line">
+          <button type="button" id="btn-cancel-edit-race" class="btn-secondary px-4 py-2 text-sm">Cancelar</button>
+          <button type="submit" class="btn-primary px-4 py-2 text-sm">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: CONFIRMAR REINICIO DE SEMANA
+       ======================================================================== -->
+  <div id="modal-confirm-reset" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="modal-box w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center gap-2.5">
+        <div class="title-accent-bar h-6"></div>
+        <h3 class="text-lg font-bold">Reiniciar semana</h3>
+      </div>
+      <p class="text-sm text-muted">
+        Se desmarcarán todas las casillas completadas de Lunes a Domingo (entrenamientos, pliometría, IMT, dátiles y sueño). Tu programación personalizada, perfil y carreras 2027 se conservarán intactas.
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="btn-cancel-reset" class="btn-secondary px-4 py-2 text-sm">Cancelar</button>
+        <button type="button" id="btn-confirm-reset" class="btn-primary px-4 py-2 text-sm">Sí, reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor de notificaciones Toast -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       LÓGICA DE LA APLICACIÓN (JAVASCRIPT MODULAR + LOCALSTORAGE)
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'planificador_rendimiento_gmm_v2';
+
+      const DAY_NAMES = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+      const DAY_SHORT = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+      const MEAL_NAMES = ['Desayuno', 'Pre-entreno', 'Comida', 'Merienda', 'Cena'];
+
+      // Reglas nutricionales personalizadas según calorimetría CPET (cruce precoz 6 km/h, 100% CHO >10.2 km/h)
+      const SESSION_RULES = {
+        'Descanso Activo': {
+          datesText: '0 dátiles (no requerido en descanso)',
+          datesCount: 0,
+          sleepTarget: 8.0
+        },
+        'Rodaje Suave': {
+          datesText: '0–3 dátiles pequeños (~15–20 g CHO · 20–30\' antes · Opcional en ayunas para FAT MÁX)',
+          datesCount: 3,
+          sleepTarget: 8.0
+        },
+        'Fuerza': {
+          datesText: '3 dátiles pequeños (~15–20 g CHO · 20–30\' antes) + 15–20 g proteína post',
+          datesCount: 3,
+          sleepTarget: 8.0
+        },
+        'Series / Calidad': {
+          datesText: '6–8 dátiles pequeños (~35–45 g CHO · 45–60\' antes · >10.2 km/h = 100% glucógeno)',
+          datesCount: 7,
+          sleepTarget: 8.5
+        },
+        'Tirada Larga': {
+          datesText: '6–8 dátiles pequeños (~35–45 g CHO · 45–60\' antes) + 1 gel 226ers cada 35–45 min',
+          datesCount: 7,
+          sleepTarget: 8.5
+        }
+      };
+
+      // Fases de pliometría (siempre al inicio de Fuerza 1 y Fuerza 2)
+      const PLYO_PHASES = {
+        fase1: {
+          label: 'Fase 1: Base elástica (Ene)',
+          f1: 'Inicio Fuerza 1 (40–60 cont.): Pogo Jumps bilaterales 3×12–15 + Box Jumps 3×4 (bajar paso a paso)',
+          f2: 'Inicio Fuerza 2: Drop Landings unipodales (20–30 cm) 3×4/pierna + Skater Hops 3×6/lado (estabilizar 1")'
+        },
+        fase2: {
+          label: 'Fase 2: Potencia reactiva (Feb–Mar)',
+          f1: 'Inicio Fuerza 1 (60–80 cont.): Drop Jumps (20–30 cm, rebote inmediato) 3×5 + Broad Jumps continuos 3×4',
+          f2: 'Inicio Fuerza 2: Bounding (zancadas saltadas) 3×10–12 pasos + Pogo Jumps unipodales 3×8–10/pierna'
+        },
+        fase3: {
+          label: 'Fase 3: Transferencia 21k (Mar–Abr)',
+          f1: 'Inicio Fuerza 1 (30–50 cont.): Pogo Jumps rápidos tobillo 3×10 + Saltos verticales CMJ 3×4',
+          f2: 'Inicio Fuerza 2: Hurdle Hops (minivallas/conos bajos) 3×5 + Skips reactivos alta frecuencia 3×15 m'
+        },
+        descarga: {
+          label: 'Descarga / Tapering pre-carrera',
+          f1: 'Mantenimiento elástico suave: Pogo Jumps 2×8 (sin impactos excéntricos altos)',
+          f2: 'Mantenimiento elástico suave: Pogo Jumps 2×8 (sin Drop Jumps ni Bounding)'
+        }
+      };
+
+      const IMT_DAILY_NOTE = '1 sesión · 2×30 insp. al 50% PIM (30RM, rec. 2\') · Separado de la carrera';
+      const IMT_PRE_SERIES_NOTE = '1 sesión · 2×30 insp. (50% PIM aparte) · Opcional calent. agudo 2×30 al 40% PIM 15\' antes';
+      const IMT_SUNDAY_NOTE = 'Opcional (meta: 5–6 días/sem construcción · 2×30 al 50% PIM)';
+
+      // Generador de plantillas semanales según tu periodización real (Ciclo 5 sem + Microciclo A/B)
+      function buildWeekFromTemplate(templateId, plyoPhaseKey) {
+        const plyo = PLYO_PHASES[plyoPhaseKey] || PLYO_PHASES.fase1;
+
+        const forceA1 = {
+          type: 'Fuerza',
+          workoutTitle: 'Fuerza 1 — Microciclo A (Rodilla Bilateral + Empuje)',
+          workoutDetails: '45 min · Sentadilla Trasera 4×4 (80–85% 1RM, desc. 2\') · A1 Press mancuernas 4×8 (RIR 2) + A2 Plancha frontal 4×40" (desc. 90").',
+          plyoEnabled: true,
+          plyoDesc: plyo.f1,
+          imtNote: IMT_DAILY_NOTE,
+          sleepTarget: 8.0
+        };
+        const forceA2 = {
+          type: 'Fuerza',
+          workoutTitle: 'Fuerza 2 — Microciclo A (Cadera Unilateral + Tracción)',
+          workoutDetails: '45 min · Peso Muerto 1 pierna o Hip Thrust unilat. 4×6/pierna (desc. 90"–2\') · B1 Dominadas/Remo inv. 4×8 (RIR 1–2) + B2 Press Pallof 4×10/lado (desc. 90").',
+          plyoEnabled: true,
+          plyoDesc: plyo.f2,
+          imtNote: IMT_DAILY_NOTE,
+          sleepTarget: 8.0
+        };
+        const forceB1 = {
+          type: 'Fuerza',
+          workoutTitle: 'Fuerza 1 — Microciclo B (Cadena Posterior + Empuje Vertical)',
+          workoutDetails: '45 min · Peso Muerto Rumano bilateral 4×6 (80% 1RM, desc. 2\') · A1 Press Militar 4×8 (RIR 2) + A2 Dead Bug 4×12 alt. (desc. 90").',
+          plyoEnabled: true,
+          plyoDesc: plyo.f1,
+          imtNote: IMT_DAILY_NOTE,
+          sleepTarget: 8.0
+        };
+        const forceB2 = {
+          type: 'Fuerza',
+          workoutTitle: 'Fuerza 2 — Microciclo B (Rodilla Unilateral + Tracción)',
+          workoutDetails: '45 min · Sentadilla Búlgara o Step-ups pesados 4×6/pierna (desc. 90"–2\') · B1 Remo barra/mancuernas 4×8 + B2 Plancha lateral 4×30"/lado (desc. 90").',
+          plyoEnabled: true,
+          plyoDesc: plyo.f2,
+          imtNote: IMT_DAILY_NOTE,
+          sleepTarget: 8.0
+        };
+
+        const z2Base45 = {
+          type: 'Rodaje Suave',
+          workoutTitle: 'Rodaje Aeróbico de Base (VT1)',
+          workoutDetails: '45 min continuos · Estricto 6:15–6:19/km (9.6 km/h) · Polar H10 ≤132 lpm. Oxigenación mitocondrial.',
+          plyoEnabled: false,
+          plyoDesc: '',
+          imtNote: IMT_DAILY_NOTE,
+          sleepTarget: 8.0
+        };
+        const z2Recup30 = {
+          type: 'Rodaje Suave',
+          workoutTitle: 'Rodaje Recuperación Activa (VT1)',
+          workoutDetails: '30 min continuos · Muy suave a 6:15–6:19/km (≤132 lpm). Lavado circulatorio sin impacto metabólico.',
+          plyoEnabled: false,
+          plyoDesc: '',
+          imtNote: IMT_DAILY_NOTE,
+          sleepTarget: 8.0
+        };
+        const restDay = {
+          type: 'Descanso Activo',
+          workoutTitle: 'Descanso / Asimilación',
+          workoutDetails: 'Recuperación completa · Movilidad articular suave y NEAT cotidiano (~6.350 pasos reales).',
+          plyoEnabled: false,
+          plyoDesc: '',
+          imtNote: IMT_DAILY_NOTE,
+          sleepTarget: 8.0
+        };
+        const sundayDay = {
+          type: 'Descanso Activo',
+          workoutTitle: 'Descanso activo o volumen Z2 sin impacto',
+          workoutDetails: 'Opcional: paseo o 30–45 min de bici/elíptica suave (<125 lpm) para acercarte a 3–5 h/sem por debajo de VT1.',
+          plyoEnabled: false,
+          plyoDesc: '',
+          imtNote: IMT_SUNDAY_NOTE,
+          sleepTarget: 8.5
+        };
+
+        let rawDays = [];
+
+        if (templateId === 'current_15k') {
+          rawDays = [
+            {
+              type: 'Tirada Larga',
+              workoutTitle: 'Tirada Larga de Base — 15 km en Z2',
+              workoutDetails: '~1h 35\' · Estricto a ritmo VT1 (6:15–6:19/km · ≤132 lpm; deriva normal al final). Ensayo nutricional: 1 gel 226ers al min 45–50 con agua.',
+              plyoEnabled: false,
+              plyoDesc: '',
+              imtNote: IMT_DAILY_NOTE,
+              sleepTarget: 8.5
+            },
+            {
+              type: 'Rodaje Suave',
+              workoutTitle: 'Rodaje de Recuperación Activa (Post-15 km)',
+              workoutDetails: '30–40 min continuos · Muy suave a 6:15–6:19/km (≤132 lpm). Lavado circulatorio tras la tirada larga.',
+              plyoEnabled: false,
+              plyoDesc: '',
+              imtNote: IMT_DAILY_NOTE,
+              sleepTarget: 8.0
+            },
+            { ...forceA1, workoutDetails: '45 min · Sentadilla Trasera 4×4 (80–85% 1RM; 75–80% si hay fatiga residual, desc. 2\') · Press mancuernas 4×8 + Plancha frontal 4×40" (desc. 90").' },
+            { ...restDay, workoutTitle: 'Descanso / Plan social', workoutDetails: 'Día libre de entrenamiento estructurado · Priorizar recuperación y horas de sueño.' },
+            { ...restDay, workoutTitle: 'Descanso total / Asimilación', workoutDetails: 'Asimilación de carga de la tirada larga y Fuerza 1 antes del sábado.' },
+            { ...forceA2, sleepTarget: 8.5 },
+            sundayDay
+          ];
+        } else if (templateId === 's1_umbral_a') {
+          rawDays = [
+            {
+              type: 'Series / Calidad',
+              workoutTitle: 'Series Umbral VT2 (Semana 1)',
+              workoutDetails: '45 min · 10\' cal. VT1 + 3×8\' a 4:24/km (13.6 km/h · ~168 lpm, rec. 2\' caminando) + 7\' vuelta calma.',
+              plyoEnabled: false,
+              plyoDesc: '',
+              imtNote: IMT_PRE_SERIES_NOTE,
+              sleepTarget: 8.5
+            },
+            forceA1,
+            z2Base45,
+            forceA2,
+            z2Recup30,
+            restDay,
+            sundayDay
+          ];
+        } else if (templateId === 's2_vo2_b') {
+          rawDays = [
+            forceB1,
+            {
+              type: 'Series / Calidad',
+              workoutTitle: 'Series VO₂máx (Semana 2)',
+              workoutDetails: '45–60 min · 12\' cal. VT1 + 4×4\' a 3:55–4:00/km (15.0–15.3 km/h · >175 lpm, rec. 3\' trote/caminar) + 10\' calma.',
+              plyoEnabled: false,
+              plyoDesc: '',
+              imtNote: IMT_PRE_SERIES_NOTE,
+              sleepTarget: 8.5
+            },
+            { ...z2Base45, workoutDetails: '45–60 min continuos · Estricto a ritmo VT1 (6:15–6:19/km · ≤132 lpm). Lavado de lactato y base mitocondrial.' },
+            forceB2,
+            z2Recup30,
+            restDay,
+            sundayDay
+          ];
+        } else if (templateId === 's3_tempo_a') {
+          rawDays = [
+            {
+              type: 'Series / Calidad',
+              workoutTitle: 'Resistencia Específica — Tempo Run (Semana 3)',
+              workoutDetails: '35–45 min · 8\' cal. VT1 + 20–25\' continuos a ritmo Tempo (4:36–4:48/km · ~158–164 lpm) + 7\' calma.',
+              plyoEnabled: false,
+              plyoDesc: '',
+              imtNote: IMT_PRE_SERIES_NOTE,
+              sleepTarget: 8.5
+            },
+            forceA1,
+            z2Base45,
+            forceA2,
+            z2Recup30,
+            restDay,
+            sundayDay
+          ];
+        } else if (templateId === 's4_vam_b') {
+          rawDays = [
+            {
+              type: 'Series / Calidad',
+              workoutTitle: 'Potencia y Economía — Microintervalos VAM (Semana 4)',
+              workoutDetails: '45 min · 12\' cal. VT1 + 4 bloques de (4×30" a 3:30–3:38/km / 30" suave, rec. 2\' entre bloques) + 11\' calma.',
+              plyoEnabled: false,
+              plyoDesc: '',
+              imtNote: IMT_PRE_SERIES_NOTE,
+              sleepTarget: 8.5
+            },
+            forceB1,
+            z2Base45,
+            forceB2,
+            z2Recup30,
+            restDay,
+            sundayDay
+          ];
+        } else {
+          // s5_fatiga21k_a
+          rawDays = [
+            {
+              type: 'Series / Calidad',
+              workoutTitle: 'Series Fatiga 21k — 3×2000m (Semana 5)',
+              workoutDetails: '45 min · 7\' cal. VT1 + 3×2000 m a ritmo objetivo 21k (4:30–4:36/km, rec. 2\' estrictos caminando) + 7\' calma.',
+              plyoEnabled: false,
+              plyoDesc: '',
+              imtNote: IMT_PRE_SERIES_NOTE,
+              sleepTarget: 8.5
+            },
+            forceA1,
+            z2Base45,
+            forceA2,
+            z2Recup30,
+            restDay,
+            sundayDay
+          ];
+        }
+
+        return rawDays.map((d, idx) => ({
+          name: DAY_NAMES[idx],
+          type: d.type,
+          workoutTitle: d.workoutTitle,
+          workoutDetails: d.workoutDetails,
+          workoutDone: false,
+          plyoEnabled: d.plyoEnabled,
+          plyoDesc: d.plyoDesc,
+          plyoDone: false,
+          imtNote: d.imtNote,
+          imtDone: false,
+          datesCustom: '',
+          datesDone: false,
+          sleepTarget: d.sleepTarget,
+          sleepActual: d.sleepTarget,
+          sleepDone: false
+        }));
+      }
+
+      // Base de datos precargada de alimentos (incluye dátiles pequeños, Medjool y geles 226ers)
+      const DEFAULT_FOODS = [
+        { id: 'datil_peq', name: 'Dátil pequeño Deglet Nour (≈ 7g)', unit: 'ud', p: 0.2, c: 5.5, f: 0.0 },
+        { id: 'datil_medjool', name: 'Dátil grande Medjool (≈ 20g)', unit: 'ud', p: 0.4, c: 15.0, f: 0.0 },
+        { id: 'gel_226ers', name: 'Gel 226ers High Fructose 1:0.8 (80g)', unit: 'ud', p: 0.0, c: 55.0, f: 0.0 },
+        { id: 'whey_scoop', name: 'Proteína Whey (1 scoop 30g)', unit: 'ud', p: 23.5, c: 1.8, f: 1.5 },
+        { id: 'whey', name: 'Proteína Whey (por 100g)', unit: '100g', p: 78.0, c: 6.0, f: 5.0 },
+        { id: 'pollo', name: 'Pechuga de pollo', unit: '100g', p: 23.0, c: 0.0, f: 1.5 },
+        { id: 'pavo', name: 'Pechuga de pavo', unit: '100g', p: 22.0, c: 0.5, f: 1.2 },
+        { id: 'ternera', name: 'Ternera magra', unit: '100g', p: 21.5, c: 0.0, f: 4.5 },
+        { id: 'salmon', name: 'Salmón fresco', unit: '100g', p: 20.0, c: 0.0, f: 13.0 },
+        { id: 'merluza', name: 'Merluza / Pescado blanco', unit: '100g', p: 17.5, c: 0.0, f: 1.2 },
+        { id: 'atun', name: 'Atún al natural', unit: '100g', p: 24.0, c: 0.0, f: 0.8 },
+        { id: 'huevo', name: 'Huevo mediano', unit: 'ud', p: 6.3, c: 0.4, f: 5.0 },
+        { id: 'claras', name: 'Claras de huevo', unit: '100g', p: 11.0, c: 0.7, f: 0.2 },
+        { id: 'arroz', name: 'Arroz cocido', unit: '100g', p: 2.7, c: 28.0, f: 0.3 },
+        { id: 'pasta', name: 'Pasta cocida', unit: '100g', p: 5.0, c: 25.0, f: 0.9 },
+        { id: 'patata', name: 'Patata cocida / airfryer', unit: '100g', p: 2.0, c: 17.0, f: 0.1 },
+        { id: 'avena', name: 'Copos de avena', unit: '100g', p: 13.5, c: 60.0, f: 7.0 },
+        { id: 'pan_integral', name: 'Pan integral', unit: '100g', p: 9.5, c: 43.0, f: 3.2 },
+        { id: 'lentejas', name: 'Lentejas cocidas', unit: '100g', p: 9.0, c: 20.0, f: 0.4 },
+        { id: 'platano', name: 'Plátano mediano', unit: 'ud', p: 1.3, c: 27.0, f: 0.3 },
+        { id: 'manzana', name: 'Pieza de fruta (manzana / pera)', unit: 'ud', p: 0.5, c: 21.0, f: 0.3 },
+        { id: 'yogur_griego', name: 'Yogur griego natural', unit: '100g', p: 9.0, c: 4.0, f: 3.5 },
+        { id: 'queso_batido', name: 'Queso fresco batido 0%', unit: '100g', p: 8.0, c: 3.5, f: 0.2 },
+        { id: 'leche_semi', name: 'Leche semidesnatada', unit: '100g', p: 3.2, c: 4.8, f: 1.6 },
+        { id: 'aguacate', name: 'Aguacate', unit: '100g', p: 2.0, c: 8.5, f: 15.0 },
+        { id: 'aove', name: 'Aceite de oliva virgen extra', unit: '100g', p: 0.0, c: 0.0, f: 100.0 },
+        { id: 'almendras', name: 'Almendras / Nueces naturales', unit: '100g', p: 21.0, c: 9.0, f: 50.0 }
+      ];
+
+      // Estado inicial personalizado con todos tus datos reales
+      function createDefaultState() {
+        return {
+          theme: 'light',
+          activeTab: 'calendar',
+          calendarFilter: 'all',
+          selectedMacroDay: 0,
+          selectedTemplate: 'current_15k',
+          guideFilter: 'week',
+          plyoPhase: 'fase1',
+          profile: {
+            weight: 78.5,
+            waist: ''
+          },
+          days: buildWeekFromTemplate('current_15k', 'fase1'),
+          // Objetivo fijo de recomposición corporal: 2.450 kcal (160g P / 295g C / 70g G)
+          macroTargets: { p: 160, c: 295, f: 70 },
+          customFoods: [],
+          mealLogs: { 0: [], 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] },
+          races: [
+            {
+              id: 'race_21k_ene',
+              name: 'Media Maratón (Tirada Larga Controlada)',
+              date: '2027-01-31',
+              distance: 'Media Maratón 21K',
+              km: 21.1,
+              priority: 'Test',
+              notes: 'Entrenamiento controlado a ~5:30/km (sub 2h, ~1h56\' · ~149 lpm) · Obligatorio: 3 geles 226ers (1 cada 30–35 min) con agua.',
+              completed: false,
+              officialTime: ''
+            },
+            {
+              id: 'race_11k_feb',
+              name: 'Carrera 11 km (Test de Rendimiento)',
+              date: '2027-02-28',
+              distance: '11K',
+              km: 11.0,
+              priority: 'B',
+              notes: 'Test real cerca de VT2 (48–50 min) · Salir a 4:25–4:30/km primera mitad y apretar hacia 4:20/km últimos 4–5 km para definir ritmo de abril.',
+              completed: false,
+              officialTime: ''
+            },
+            {
+              id: 'race_21k_abr',
+              name: 'Media Maratón Objetivo (Abril 2027)',
+              date: '2027-04-18',
+              distance: 'Media Maratón 21K',
+              km: 21.1,
+              priority: 'A',
+              notes: 'Objetivo principal de temporada (ajustar día exacto de abril) · PB actual: 1:39:20 · Ritmo definitivo según test 11k · 60 g CHO/h (geles 226ers).',
+              completed: false,
+              officialTime: ''
+            }
+          ]
+        };
+      }
+
+      // Cargar y guardar en localStorage
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          return {
+            ...def,
+            ...parsed,
+            profile: { ...def.profile, ...(parsed.profile || {}) },
+            macroTargets: { ...def.macroTargets, ...(parsed.macroTargets || {}) },
+            mealLogs: { ...def.mealLogs, ...(parsed.mealLogs || {}) }
+          };
+        } catch (err) {
+          console.error('Error leyendo localStorage:', err);
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Error guardando localStorage:', err);
+        }
+      }
+
+      // Utilidades
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message) {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'toast-item';
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(8px)';
+          el.style.transition = 'all 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2600);
+      }
+
+      function getAllFoods() {
+        return [...DEFAULT_FOODS, ...(state.customFoods || [])];
+      }
+
+      function getDatesRecommendation(day) {
+        const rule = SESSION_RULES[day.type] || SESSION_RULES['Rodaje Suave'];
+        if (day.datesCustom && day.datesCustom.trim() !== '') {
+          return { text: day.datesCustom.trim(), required: true, count: rule.datesCount || 3 };
+        }
+        return { text: rule.datesText, required: rule.datesCount > 0, count: rule.datesCount };
+      }
+
+      function getTypePillClass(type) {
+        if (type === 'Series / Calidad' || type === 'Tirada Larga') return 'pill-terracotta';
+        if (type === 'Fuerza') return 'pill-amber';
+        if (type === 'Rodaje Suave') return 'pill-primary';
+        return 'pill-neutral';
+      }
+
+      // ======================================================================
+      // TEMA CLARO / OSCURO
+      // ======================================================================
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        const iconEl = document.getElementById('theme-icon');
+        const labelEl = document.getElementById('theme-label');
+        if (state.theme === 'dark') {
+          iconEl.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>';
+          labelEl.textContent = 'Modo Claro';
+        } else {
+          iconEl.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>';
+          labelEl.textContent = 'Modo Oscuro';
+        }
+      }
+
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        state.theme = state.theme === 'light' ? 'dark' : 'light';
+        applyTheme();
+        saveState();
+      });
+
+      // ======================================================================
+      // NAVEGACIÓN POR PESTAÑAS
+      // ======================================================================
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        saveState();
+        document.querySelectorAll('nav .nav-tab').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+        document.getElementById('view-calendar').classList.toggle('hidden', tabName !== 'calendar');
+        document.getElementById('view-macros').classList.toggle('hidden', tabName !== 'macros');
+        document.getElementById('view-races').classList.toggle('hidden', tabName !== 'races');
+        document.getElementById('view-profile').classList.toggle('hidden', tabName !== 'profile');
+        document.getElementById('view-guide').classList.toggle('hidden', tabName !== 'guide');
+
+        if (tabName === 'macros') renderMacrosModule();
+        if (tabName === 'races') renderRacesModule();
+        if (tabName === 'profile') renderProfileModule();
+        if (tabName === 'guide') renderGuideModule();
+      }
+
+      document.querySelectorAll('nav .nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // ======================================================================
+      // PERFIL Y CABECERA DINÁMICA
+      // ======================================================================
+      function renderHeaderSummary() {
+        const w = Number(state.profile.weight || 78.5).toFixed(1);
+        document.getElementById('header-athlete-summary').textContent =
+          `30 años · 181 cm · ${w} kg · VO₂máx 46 ml/kg/min · VT1 6:15/km (132 lpm) · VT2 4:24/km (168 lpm) · VAM 3:30/km`;
+      }
+
+      function renderProfileModule() {
+        const w = Number(state.profile.weight || 78.5).toFixed(1);
+        document.getElementById('profile-weight-display').textContent = `181 cm · ${w} kg`;
+        document.getElementById('input-weight').value = state.profile.weight || 78.5;
+        document.getElementById('input-waist').value = state.profile.waist || '';
+      }
+
+      document.getElementById('form-profile-metrics').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const w = parseFloat(document.getElementById('input-weight').value);
+        const waist = document.getElementById('input-waist').value.trim();
+        if (!isNaN(w) && w >= 45 && w <= 140) {
+          state.profile.weight = w;
+        }
+        state.profile.waist = waist;
+        saveState();
+        renderHeaderSummary();
+        renderProfileModule();
+        showToast('Métricas de calibración actualizadas');
+      });
+
+      // ======================================================================
+      // KPIs SEMANALES
+      // ======================================================================
+      function renderKPIs() {
+        let totalTasks = 0;
+        let doneTasks = 0;
+        let imtDone = 0;
+        let plyoTotal = 0;
+        let plyoDone = 0;
+        let sleepSum = 0;
+        let sleepTargetSum = 0;
+
+        state.days.forEach(day => {
+          totalTasks++;
+          if (day.workoutDone) doneTasks++;
+
+          if (day.plyoEnabled) {
+            totalTasks++;
+            plyoTotal++;
+            if (day.plyoDone) {
+              doneTasks++;
+              plyoDone++;
+            }
+          }
+
+          totalTasks++;
+          if (day.imtDone) {
+            doneTasks++;
+            imtDone++;
+          }
+
+          const datesInfo = getDatesRecommendation(day);
+          if (datesInfo.required) {
+            totalTasks++;
+            if (day.datesDone) doneTasks++;
+          }
+
+          totalTasks++;
+          if (day.sleepDone) doneTasks++;
+          sleepSum += Number(day.sleepActual) || 0;
+          sleepTargetSum += Number(day.sleepTarget) || 8;
+        });
+
+        const pct = totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0;
+        document.getElementById('kpi-compliance-pct').textContent = `${pct}%`;
+        document.getElementById('kpi-compliance-bar').style.width = `${pct}%`;
+        document.getElementById('kpi-compliance-detail').textContent = `${doneTasks} / ${totalTasks} tareas`;
+
+        document.getElementById('kpi-imt-count').textContent = `${imtDone} / 7`;
+        document.getElementById('kpi-plyo-count').textContent = `${plyoDone} / ${plyoTotal}`;
+        const phaseObj = PLYO_PHASES[state.plyoPhase] || PLYO_PHASES.fase1;
+        document.getElementById('kpi-plyo-phase-label').textContent = phaseObj.label;
+
+        const avgSleep = sleepSum / 7;
+        const avgTarget = sleepTargetSum / 7;
+        document.getElementById('kpi-sleep-avg').textContent = `${avgSleep.toFixed(1)}h`;
+        document.getElementById('kpi-sleep-target').textContent = `/ ${avgTarget.toFixed(1)}h obj.`;
+        const sleepStatusEl = document.getElementById('kpi-sleep-status');
+        if (avgSleep >= avgTarget - 0.1) {
+          sleepStatusEl.textContent = 'Recuperación óptima (7.5–8.5h)';
+          sleepStatusEl.style.color = 'var(--primary)';
+        } else {
+          sleepStatusEl.textContent = `Déficit de ${(avgTarget - avgSleep).toFixed(1)}h/día`;
+          sleepStatusEl.style.color = 'var(--accent-terracotta)';
+        }
+
+        // Próxima carrera 2027
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const upcoming = [...state.races]
+          .filter(r => !r.completed && new Date(r.date + 'T00:00:00') >= today)
+          .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+        const raceNameEl = document.getElementById('kpi-next-race-name');
+        const raceCdEl = document.getElementById('kpi-next-race-countdown');
+        if (upcoming.length > 0) {
+          const next = upcoming[0];
+          const diffDays = Math.ceil((new Date(next.date + 'T00:00:00') - today) / (1000 * 60 * 60 * 24));
+          raceNameEl.textContent = next.name;
+          raceCdEl.textContent = `En ${diffDays} días (${next.distance})`;
+        } else {
+          raceNameEl.textContent = 'Sin carreras próximas';
+          raceCdEl.textContent = 'Añade una en Carreras 2027';
+        }
+      }
+
+      // ======================================================================
+      // MÓDULO 1: CALENDARIO SEMANAL Y PLANTILLAS
+      // ======================================================================
+      document.getElementById('btn-apply-template').addEventListener('click', () => {
+        const tpl = document.getElementById('week-template-select').value;
+        const phase = document.getElementById('plyo-phase-select').value;
+        state.selectedTemplate = tpl;
+        state.plyoPhase = phase;
+        state.days = buildWeekFromTemplate(tpl, phase);
+        saveState();
+        renderKPIs();
+        renderCalendar();
+        if (state.activeTab === 'guide') renderGuideModule();
+        showToast('Programación semanal y fase pliométrica cargadas');
+      });
+
+      document.getElementById('plyo-phase-select').addEventListener('change', (e) => {
+        const phaseKey = e.target.value;
+        state.plyoPhase = phaseKey;
+        const plyo = PLYO_PHASES[phaseKey] || PLYO_PHASES.fase1;
+        let forceIdx = 0;
+        state.days.forEach(day => {
+          if (day.type === 'Fuerza' && day.plyoEnabled) {
+            day.plyoDesc = forceIdx === 0 ? plyo.f1 : plyo.f2;
+            forceIdx++;
+          }
+        });
+        saveState();
+        renderKPIs();
+        renderCalendar();
+        if (state.activeTab === 'guide') renderGuideModule();
+        showToast(`Pliometría actualizada: ${plyo.label}`);
+      });
+
+      function renderImtDots() {
+        const container = document.getElementById('imt-week-dots');
+        container.innerHTML = state.days.map((day, idx) => {
+          const bg = day.imtDone ? 'var(--primary)' : 'var(--bg-card)';
+          const border = day.imtDone ? 'var(--primary)' : 'var(--border-subtle)';
+          const color = day.imtDone ? '#EFF5F4' : 'var(--text-secondary)';
+          return `
+            <span
+              title="${day.name}: IMT ${day.imtDone ? 'completado' : 'pendiente'}"
+              class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-mono-num font-bold transition-all"
+              style="background-color: ${bg}; border: 1px solid ${border}; color: ${color};"
+            >${DAY_SHORT[idx]}</span>
+          `;
+        }).join('');
+      }
+
+      function renderCalendar() {
+        renderImtDots();
+        const grid = document.getElementById('calendar-grid');
+        const filter = state.calendarFilter;
+
+        const indices = filter === 'all' ? [0, 1, 2, 3, 4, 5, 6] : [Number(filter)];
+        grid.className = filter === 'all'
+          ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5'
+          : 'grid grid-cols-1 max-w-2xl mx-auto gap-5';
+
+        grid.innerHTML = indices.map(idx => {
+          const day = state.days[idx];
+          const datesInfo = getDatesRecommendation(day);
+          const sleepMeets = Number(day.sleepActual) >= Number(day.sleepTarget);
+
+          let dTotal = 3;
+          let dDone = (day.workoutDone ? 1 : 0) + (day.imtDone ? 1 : 0) + (day.sleepDone ? 1 : 0);
+          if (day.plyoEnabled) { dTotal++; if (day.plyoDone) dDone++; }
+          if (datesInfo.required) { dTotal++; if (day.datesDone) dDone++; }
+          const dPct = Math.round((dDone / dTotal) * 100);
+
+          return `
+            <article class="card-elevated p-5 flex flex-col justify-between gap-4">
+              <!-- Cabecera de tarjeta -->
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-lg font-extrabold">${escapeHtml(day.name)}</h3>
+                    <span class="pill ${getTypePillClass(day.type)}">${escapeHtml(day.type)}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      class="btn-secondary px-2.5 py-1 text-xs"
+                      style="color: var(--primary);"
+                      data-open-guide-day="${idx}"
+                      title="Ver explicación completa de esta sesión"
+                    >Guía</button>
+                    <button
+                      type="button"
+                      class="btn-secondary px-2.5 py-1 text-xs"
+                      data-edit-day="${idx}"
+                    >Editar</button>
+                  </div>
+                </div>
+
+                <!-- Mini barra de progreso diaria -->
+                <div class="flex items-center gap-2.5">
+                  <div class="progress-track h-1.5 flex-1">
+                    <div class="progress-fill" style="width: ${dPct}%; background-color: var(--primary);"></div>
+                  </div>
+                  <span class="font-mono-num text-[11px] text-muted">${dDone}/${dTotal}</span>
+                </div>
+              </div>
+
+              <!-- Bloques de tareas -->
+              <div class="space-y-3 text-sm">
+                <!-- 1. Entrenamiento Principal -->
+                <div class="surface-panel p-3 ${day.workoutDone ? 'task-done' : ''}">
+                  <label class="flex items-start gap-2.5 cursor-pointer">
+                    <input type="checkbox" class="custom-check mt-0.5" data-toggle="workoutDone" data-day="${idx}" ${day.workoutDone ? 'checked' : ''} />
+                    <div class="min-w-0">
+                      <span class="text-[11px] font-semibold uppercase tracking-wider text-muted block">Entrenamiento principal</span>
+                      <p class="task-title font-semibold leading-snug mt-0.5">${escapeHtml(day.workoutTitle)}</p>
+                      ${day.workoutDetails ? `<p class="text-xs text-muted mt-0.5 leading-relaxed">${escapeHtml(day.workoutDetails)}</p>` : ''}
+                    </div>
+                  </label>
+                </div>
+
+                <!-- 2. Entrenamiento Pliométrico -->
+                ${day.plyoEnabled ? `
+                  <div class="surface-panel p-3 ${day.plyoDone ? 'task-done' : ''}">
+                    <label class="flex items-start gap-2.5 cursor-pointer">
+                      <input type="checkbox" class="custom-check mt-0.5" data-toggle="plyoDone" data-day="${idx}" ${day.plyoDone ? 'checked' : ''} />
+                      <div class="min-w-0">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--primary);">Pliometría integrada (pre-pesas)</span>
+                        <p class="task-title text-xs mt-0.5 leading-relaxed">${escapeHtml(day.plyoDesc)}</p>
+                      </div>
+                    </label>
+                  </div>
+                ` : `
+                  <div class="px-3 py-2 rounded-xl border border-dashed divider-line text-xs text-muted">
+                    Sin pliometría hoy — reservada al inicio de Fuerza 1 y 2
+                  </div>
+                `}
+
+                <!-- 3. Entrenamiento de IMT (1 sesión diaria) -->
+                <div class="surface-panel p-3 ${day.imtDone ? 'task-done' : ''}">
+                  <label class="flex items-start gap-2.5 cursor-pointer">
+                    <input type="checkbox" class="custom-check mt-0.5" data-toggle="imtDone" data-day="${idx}" ${day.imtDone ? 'checked' : ''} />
+                    <div class="min-w-0">
+                      <span class="text-[11px] font-semibold uppercase tracking-wider text-muted block">IMT · POWERbreathe (1 sesión/día)</span>
+                      <p class="task-title text-xs mt-0.5 font-mono-num">${escapeHtml(day.imtNote)}</p>
+                    </div>
+                  </label>
+                </div>
+
+                <!-- 4. Nutrición Pre-entreno (Dátiles pequeños) -->
+                <div class="surface-panel p-3 ${datesInfo.required && day.datesDone ? 'task-done' : ''}">
+                  ${datesInfo.required ? `
+                    <label class="flex items-start gap-2.5 cursor-pointer">
+                      <input type="checkbox" class="custom-check mt-0.5" data-toggle="datesDone" data-day="${idx}" ${day.datesDone ? 'checked' : ''} />
+                      <div class="min-w-0">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--accent-amber);">Pre-entreno · Dátiles pequeños</span>
+                        <p class="task-title text-xs mt-0.5 leading-relaxed">${escapeHtml(datesInfo.text)}</p>
+                      </div>
+                    </label>
+                  ` : `
+                    <div>
+                      <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">Pre-entreno · Dátiles pequeños</span>
+                      <p class="text-xs text-muted mt-0.5">${escapeHtml(datesInfo.text)}</p>
+                    </div>
+                  `}
+                </div>
+
+                <!-- 5. Horas de descanso -->
+                <div class="surface-panel p-3 space-y-2 ${day.sleepDone ? 'task-done' : ''}">
+                  <div class="flex items-center justify-between gap-2">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" class="custom-check" data-toggle="sleepDone" data-day="${idx}" ${day.sleepDone ? 'checked' : ''} />
+                      <span class="task-title text-xs font-semibold">Sueño objetivo: <span class="font-mono-num">${Number(day.sleepTarget).toFixed(1)}h</span></span>
+                    </label>
+                    <span class="pill ${sleepMeets ? 'pill-primary' : 'pill-terracotta'} font-mono-num">
+                      ${sleepMeets ? 'Cumple' : 'Déficit'}
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pl-7">
+                    <span class="text-xs text-muted">Horas dormidas:</span>
+                    <div class="flex items-center gap-1.5">
+                      <input
+                        type="number"
+                        min="0"
+                        max="14"
+                        step="0.5"
+                        value="${day.sleepActual}"
+                        data-sleep-input="${idx}"
+                        class="field-input w-16 px-2 py-1 text-xs font-mono-num text-center"
+                      />
+                      <span class="text-xs font-mono-num text-muted">h</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('calendar-grid').addEventListener('change', (e) => {
+        const target = e.target;
+        if (target.dataset.toggle) {
+          const idx = Number(target.dataset.day);
+          const prop = target.dataset.toggle;
+          state.days[idx][prop] = target.checked;
+          saveState();
+          renderKPIs();
+          renderCalendar();
+        } else if (target.dataset.sleepInput !== undefined) {
+          const idx = Number(target.dataset.sleepInput);
+          const val = Math.max(0, Math.min(14, parseFloat(target.value) || 0));
+          state.days[idx].sleepActual = val;
+          state.days[idx].sleepDone = val >= Number(state.days[idx].sleepTarget);
+          saveState();
+          renderKPIs();
+          renderCalendar();
+        }
+      });
+
+      document.getElementById('calendar-grid').addEventListener('click', (e) => {
+        const guideBtn = e.target.closest('[data-open-guide-day]');
+        if (guideBtn) {
+          const idx = Number(guideBtn.dataset.openGuideDay);
+          state.guideFilter = 'week';
+          switchTab('guide');
+          setTimeout(() => {
+            const targetCard = document.getElementById('guide-week-day-' + idx);
+            if (targetCard) targetCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 60);
+          return;
+        }
+        const btn = e.target.closest('[data-edit-day]');
+        if (btn) openEditDayModal(Number(btn.dataset.editDay));
+      });
+
+      document.querySelectorAll('.day-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.calendarFilter = btn.dataset.day;
+          document.querySelectorAll('.day-filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+          saveState();
+          renderCalendar();
+        });
+      });
+
+      // ======================================================================
+      // MODAL: EDITAR DÍA
+      // ======================================================================
+      const editModal = document.getElementById('modal-edit-day');
+      const editTypeSelect = document.getElementById('edit-type');
+      const editSleepInput = document.getElementById('edit-sleep-target');
+      const editDatesHint = document.getElementById('edit-dates-auto-hint');
+      const editPlyoCheck = document.getElementById('edit-plyo-enabled');
+      const editPlyoWrap = document.getElementById('edit-plyo-desc-wrap');
+
+      function updateEditDatesHint(type) {
+        const rule = SESSION_RULES[type] || SESSION_RULES['Rodaje Suave'];
+        editDatesHint.textContent = `Automático para ${type}: ${rule.datesText}`;
+      }
+
+      editTypeSelect.addEventListener('change', () => {
+        const rule = SESSION_RULES[editTypeSelect.value];
+        if (rule) {
+          editSleepInput.value = rule.sleepTarget;
+          updateEditDatesHint(editTypeSelect.value);
+        }
+      });
+
+      editPlyoCheck.addEventListener('change', () => {
+        editPlyoWrap.classList.toggle('hidden', !editPlyoCheck.checked);
+      });
+
+      function openEditDayModal(idx) {
+        const day = state.days[idx];
+        document.getElementById('edit-day-index').value = idx;
+        document.getElementById('modal-day-title').textContent = `Editar ${day.name}`;
+        editTypeSelect.value = day.type;
+        editSleepInput.value = day.sleepTarget;
+        document.getElementById('edit-workout-title').value = day.workoutTitle;
+        document.getElementById('edit-workout-details').value = day.workoutDetails;
+        editPlyoCheck.checked = day.plyoEnabled;
+        editPlyoWrap.classList.toggle('hidden', !day.plyoEnabled);
+        document.getElementById('edit-plyo-desc').value = day.plyoDesc;
+        document.getElementById('edit-imt-note').value = day.imtNote;
+        document.getElementById('edit-dates-custom').value = day.datesCustom || '';
+        updateEditDatesHint(day.type);
+        editModal.classList.remove('hidden');
+      }
+
+      function closeEditDayModal() {
+        editModal.classList.add('hidden');
+      }
+
+      document.getElementById('btn-close-edit-modal').addEventListener('click', closeEditDayModal);
+      document.getElementById('btn-cancel-edit-modal').addEventListener('click', closeEditDayModal);
+
+      document.getElementById('form-edit-day').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const idx = Number(document.getElementById('edit-day-index').value);
+        const day = state.days[idx];
+        day.type = editTypeSelect.value;
+        day.sleepTarget = parseFloat(editSleepInput.value) || 8.0;
+        day.workoutTitle = document.getElementById('edit-workout-title').value.trim();
+        day.workoutDetails = document.getElementById('edit-workout-details').value.trim();
+        day.plyoEnabled = editPlyoCheck.checked;
+        day.plyoDesc = document.getElementById('edit-plyo-desc').value.trim() || PLYO_PHASES[state.plyoPhase].f1;
+        day.imtNote = document.getElementById('edit-imt-note').value.trim() || IMT_DAILY_NOTE;
+        day.datesCustom = document.getElementById('edit-dates-custom').value.trim();
+
+        saveState();
+        closeEditDayModal();
+        renderKPIs();
+        renderCalendar();
+        showToast(`${day.name} actualizado correctamente`);
+      });
+
+      // ======================================================================
+      // MODAL: REINICIAR SEMANA
+      // ======================================================================
+      const resetModal = document.getElementById('modal-confirm-reset');
+      document.getElementById('btn-reset-week').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+        resetModal.classList.add('hidden');
+      });
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        state.days.forEach(d => {
+          d.workoutDone = false;
+          d.plyoDone = false;
+          d.imtDone = false;
+          d.datesDone = false;
+          d.sleepDone = false;
+        });
+        saveState();
+        resetModal.classList.add('hidden');
+        renderKPIs();
+        renderCalendar();
+        showToast('Checkmarks de la semana reiniciados');
+      });
+
+      // ======================================================================
+      // MÓDULO 2: CALCULADORA DE MACROS
+      // ======================================================================
+      function populateFoodSelect() {
+        const select = document.getElementById('food-item-select');
+        const foods = getAllFoods();
+        select.innerHTML = foods.map(f => {
+          const unitLabel = f.unit === 'ud' ? 'por ud' : 'por 100g';
+          return `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)} (${unitLabel} · P:${f.p} C:${f.c} G:${f.f})</option>`;
+        }).join('');
+        updateFoodPreview();
+      }
+
+      function calculateItemMacros(food, qty) {
+        const factor = food.unit === 'ud' ? qty : qty / 100;
+        const p = food.p * factor;
+        const c = food.c * factor;
+        const f = food.f * factor;
+        const kcal = p * 4 + c * 4 + f * 9;
+        return { p, c, f, kcal };
+      }
+
+      function updateFoodPreview() {
+        const foods = getAllFoods();
+        const selectedId = document.getElementById('food-item-select').value;
+        const food = foods.find(f => f.id === selectedId) || foods[0];
+        if (!food) return;
+
+        const qtyLabel = document.getElementById('food-qty-label');
+        const qtyInput = document.getElementById('food-qty-input');
+        qtyLabel.textContent = food.unit === 'ud' ? 'Cantidad (ud)' : 'Cantidad (g)';
+
+        const qty = parseFloat(qtyInput.value) || 0;
+        const m = calculateItemMacros(food, qty);
+        document.getElementById('prev-p').textContent = `${m.p.toFixed(1)}g`;
+        document.getElementById('prev-c').textContent = `${m.c.toFixed(1)}g`;
+        document.getElementById('prev-f').textContent = `${m.f.toFixed(1)}g`;
+        document.getElementById('prev-kcal').textContent = `${Math.round(m.kcal)} kcal`;
+      }
+
+      document.getElementById('food-item-select').addEventListener('change', () => {
+        const foods = getAllFoods();
+        const food = foods.find(f => f.id === document.getElementById('food-item-select').value);
+        if (food) {
+          document.getElementById('food-qty-input').value = food.unit === 'ud' ? 1 : 100;
+        }
+        updateFoodPreview();
+      });
+
+      document.getElementById('food-qty-input').addEventListener('input', updateFoodPreview);
+
+      function renderMacrosModule() {
+        const dayIdx = state.selectedMacroDay;
+        const dayObj = state.days[dayIdx];
+        document.getElementById('macro-current-day-title').textContent = `Resumen del ${DAY_NAMES[dayIdx]} (${dayObj.type})`;
+        document.querySelectorAll('.macro-day-btn').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.day) === dayIdx);
+        });
+
+        // Banner contextual nutricional según el entrenamiento de ese día
+        const banner = document.getElementById('macro-day-context-banner');
+        if (dayObj.type === 'Tirada Larga') {
+          banner.innerHTML = `
+            <span class="font-semibold" style="color: var(--accent-terracotta);">Excepción Tirada Larga (&gt;75 min):</span>
+            <span class="text-muted">No intentes encajar todo en 2.450 kcal hoy. Suma los geles 226ers intra-entreno y añade <strong>+200–300 kcal extra de carbohidratos</strong> post-entreno.</span>
+          `;
+        } else if (dayObj.type === 'Series / Calidad') {
+          banner.innerHTML = `
+            <span class="font-semibold" style="color: var(--accent-amber);">Día de Series / Calidad:</span>
+            <span class="text-muted">Por encima de 10.2 km/h quemas 100% glucógeno. Prioriza 40–60 g de CHO antes de la sesión (6–8 dátiles pequeños o equivalente).</span>
+          `;
+        } else if (dayObj.type === 'Rodaje Suave') {
+          banner.innerHTML = `
+            <span class="font-semibold" style="color: var(--primary);">Rodaje Suave VT1 (≤132 lpm):</span>
+            <span class="text-muted">Objetivo fijo 2.450 kcal. Puedes rodar con 0–3 dátiles pequeños para favorecer el desplazamiento del punto de cruce (FAT MÁX).</span>
+          `;
+        } else if (dayObj.type === 'Fuerza') {
+          banner.innerHTML = `
+            <span class="font-semibold" style="color: var(--primary);">Sesión de Fuerza HRT:</span>
+            <span class="text-muted">3 dátiles pequeños antes son suficientes. Asegura ~40 g de proteína tras la sesión para blindar masa muscular y tendones en déficit.</span>
+          `;
+        } else {
+          banner.innerHTML = `
+            <span class="font-semibold" style="color: var(--primary);">Día de Descanso:</span>
+            <span class="text-muted">Mantén el objetivo fijo de 2.450 kcal (160 g P · 295 g C · 70 g G) para favorecer la supercompensación y el déficit sostenible.</span>
+          `;
+        }
+
+        const logs = state.mealLogs[dayIdx] || [];
+        let totP = 0, totC = 0, totF = 0;
+        logs.forEach(item => {
+          totP += item.p;
+          totC += item.c;
+          totF += item.f;
+        });
+
+        const totKcal = totP * 4 + totC * 4 + totF * 9;
+        const obj = state.macroTargets;
+        const objKcal = obj.p * 4 + obj.c * 4 + obj.f * 9;
+
+        const pPct = obj.p > 0 ? Math.round((totP / obj.p) * 100) : 0;
+        const cPct = obj.c > 0 ? Math.round((totC / obj.c) * 100) : 0;
+        const fPct = obj.f > 0 ? Math.round((totF / obj.f) * 100) : 0;
+
+        document.getElementById('macro-p-cur').textContent = totP.toFixed(1);
+        document.getElementById('macro-p-obj').textContent = obj.p;
+        document.getElementById('macro-p-pct').textContent = `${pPct}%`;
+        document.getElementById('macro-p-bar').style.width = `${Math.min(100, pPct)}%`;
+
+        document.getElementById('macro-c-cur').textContent = totC.toFixed(1);
+        document.getElementById('macro-c-obj').textContent = obj.c;
+        document.getElementById('macro-c-pct').textContent = `${cPct}%`;
+        document.getElementById('macro-c-bar').style.width = `${Math.min(100, cPct)}%`;
+
+        document.getElementById('macro-f-cur').textContent = totF.toFixed(1);
+        document.getElementById('macro-f-obj').textContent = obj.f;
+        document.getElementById('macro-f-pct').textContent = `${fPct}%`;
+        document.getElementById('macro-f-bar').style.width = `${Math.min(100, fPct)}%`;
+
+        document.getElementById('macro-kcal-summary').textContent = `${Math.round(totKcal)} / ${Math.round(objKcal)} kcal`;
+        document.getElementById('donut-total-kcal').textContent = Math.round(totKcal);
+
+        const pShare = totKcal > 0 ? ((totP * 4) / totKcal) * 100 : 0;
+        const cShare = totKcal > 0 ? ((totC * 4) / totKcal) * 100 : 0;
+        const fShare = totKcal > 0 ? ((totF * 9) / totKcal) * 100 : 0;
+
+        document.getElementById('stack-p').style.width = `${pShare}%`;
+        document.getElementById('stack-c').style.width = `${cShare}%`;
+        document.getElementById('stack-f').style.width = `${fShare}%`;
+
+        document.getElementById('donut-p-share').textContent = `${Math.round(pShare)}%`;
+        document.getElementById('donut-c-share').textContent = `${Math.round(cShare)}%`;
+        document.getElementById('donut-f-share').textContent = `${Math.round(fShare)}%`;
+
+        const C = 289.03;
+        const pLen = (pShare / 100) * C;
+        const cLen = (cShare / 100) * C;
+        const fLen = (fShare / 100) * C;
+
+        const dP = document.getElementById('donut-p');
+        const dC = document.getElementById('donut-c');
+        const dF = document.getElementById('donut-f');
+
+        dP.setAttribute('stroke-dasharray', `${pLen} ${C}`);
+        dP.setAttribute('stroke-dashoffset', '0');
+
+        dC.setAttribute('stroke-dasharray', `${cLen} ${C}`);
+        dC.setAttribute('stroke-dashoffset', `${-pLen}`);
+
+        dF.setAttribute('stroke-dasharray', `${fLen} ${C}`);
+        dF.setAttribute('stroke-dashoffset', `${-(pLen + cLen)}`);
+
+        const mealsContainer = document.getElementById('meals-list');
+        mealsContainer.innerHTML = MEAL_NAMES.map(meal => {
+          const items = logs.filter(i => i.meal === meal);
+          const subP = items.reduce((a, b) => a + b.p, 0);
+          const subC = items.reduce((a, b) => a + b.c, 0);
+          const subF = items.reduce((a, b) => a + b.f, 0);
+          const subKcal = Math.round(subP * 4 + subC * 4 + subF * 9);
+
+          return `
+            <div class="card-elevated p-4 flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between border-b divider-line pb-2.5">
+                <h4 class="font-bold text-sm">${meal}</h4>
+                <span class="font-mono-num text-xs text-muted">${subKcal} kcal</span>
+              </div>
+
+              ${items.length === 0 ? `
+                <p class="text-xs text-muted py-2">Sin alimentos registrados en esta comida.</p>
+              ` : `
+                <ul class="space-y-2">
+                  ${items.map(item => `
+                    <li class="surface-panel px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                      <div class="min-w-0">
+                        <p class="font-semibold truncate">${escapeHtml(item.name)} <span class="font-mono-num text-muted">(${item.qty}${item.unit === 'ud' ? ' ud' : 'g'})</span></p>
+                        <p class="font-mono-num text-[11px] text-muted mt-0.5">
+                          P:${item.p.toFixed(1)}g · C:${item.c.toFixed(1)}g · G:${item.f.toFixed(1)}g
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        class="text-xs px-2 py-1 rounded-lg hover:underline"
+                        style="color: var(--accent-terracotta);"
+                        data-delete-food="${item.logId}"
+                      >Eliminar</button>
+                    </li>
+                  `).join('')}
+                </ul>
+              `}
+
+              <div class="pt-2 border-t divider-line flex items-center justify-between text-[11px] font-mono-num text-muted">
+                <span>Subtotal</span>
+                <span>P:${subP.toFixed(1)}g · C:${subC.toFixed(1)}g · G:${subF.toFixed(1)}g</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.querySelectorAll('.macro-day-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedMacroDay = Number(btn.dataset.day);
+          saveState();
+          renderMacrosModule();
+        });
+      });
+
+      document.getElementById('btn-toggle-macro-targets').addEventListener('click', () => {
+        const form = document.getElementById('form-macro-targets');
+        form.classList.toggle('hidden');
+        document.getElementById('target-protein').value = state.macroTargets.p;
+        document.getElementById('target-carbs').value = state.macroTargets.c;
+        document.getElementById('target-fats').value = state.macroTargets.f;
+      });
+
+      document.getElementById('form-macro-targets').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.macroTargets.p = parseInt(document.getElementById('target-protein').value, 10) || 160;
+        state.macroTargets.c = parseInt(document.getElementById('target-carbs').value, 10) || 295;
+        state.macroTargets.f = parseInt(document.getElementById('target-fats').value, 10) || 70;
+        saveState();
+        document.getElementById('form-macro-targets').classList.add('hidden');
+        renderMacrosModule();
+        showToast('Objetivos de macros actualizados');
+      });
+
+      document.getElementById('form-add-food').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const foods = getAllFoods();
+        const food = foods.find(f => f.id === document.getElementById('food-item-select').value);
+        if (!food) return;
+
+        const meal = document.getElementById('food-meal-select').value;
+        const qty = parseFloat(document.getElementById('food-qty-input').value) || 0;
+        if (qty <= 0) return;
+
+        const m = calculateItemMacros(food, qty);
+        const dayIdx = state.selectedMacroDay;
+        if (!state.mealLogs[dayIdx]) state.mealLogs[dayIdx] = [];
+
+        state.mealLogs[dayIdx].push({
+          logId: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          meal,
+          name: food.name,
+          unit: food.unit,
+          qty,
+          p: m.p,
+          c: m.c,
+          f: m.f
+        });
+
+        saveState();
+        renderMacrosModule();
+        showToast(`${food.name} añadido a ${meal}`);
+      });
+
+      // Botón rápido: Añadir dátiles pre-entreno del día
+      document.getElementById('btn-quick-dates').addEventListener('click', () => {
+        const dayIdx = state.selectedMacroDay;
+        const day = state.days[dayIdx];
+        const datesInfo = getDatesRecommendation(day);
+        if (!datesInfo.required || datesInfo.count <= 0) {
+          showToast(`${day.name} es ${day.type}: no requiere dátiles pre-entreno`);
+          return;
+        }
+        const dateFood = DEFAULT_FOODS[0];
+        const m = calculateItemMacros(dateFood, datesInfo.count);
+        if (!state.mealLogs[dayIdx]) state.mealLogs[dayIdx] = [];
+        state.mealLogs[dayIdx].push({
+          logId: 'log_' + Date.now(),
+          meal: 'Pre-entreno',
+          name: dateFood.name,
+          unit: 'ud',
+          qty: datesInfo.count,
+          p: m.p,
+          c: m.c,
+          f: m.f
+        });
+        saveState();
+        renderMacrosModule();
+        showToast(`${datesInfo.count} dátiles pequeños añadidos a Pre-entreno`);
+      });
+
+      // Botón rápido: Gel 226ers High Fructose
+      document.getElementById('btn-quick-gel').addEventListener('click', () => {
+        const dayIdx = state.selectedMacroDay;
+        const gelFood = DEFAULT_FOODS.find(f => f.id === 'gel_226ers');
+        if (!gelFood) return;
+        const m = calculateItemMacros(gelFood, 1);
+        if (!state.mealLogs[dayIdx]) state.mealLogs[dayIdx] = [];
+        state.mealLogs[dayIdx].push({
+          logId: 'log_' + Date.now(),
+          meal: 'Pre-entreno',
+          name: gelFood.name,
+          unit: 'ud',
+          qty: 1,
+          p: m.p,
+          c: m.c,
+          f: m.f
+        });
+        saveState();
+        renderMacrosModule();
+        showToast('1 Gel 226ers (55g CHO) añadido');
+      });
+
+      // Crear alimento personalizado
+      const customFoodForm = document.getElementById('form-custom-food');
+      document.getElementById('btn-toggle-custom-food').addEventListener('click', () => {
+        customFoodForm.classList.toggle('hidden');
+      });
+      document.getElementById('btn-close-custom-food').addEventListener('click', () => {
+        customFoodForm.classList.add('hidden');
+      });
+
+      customFoodForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('cf-name').value.trim();
+        const unit = document.getElementById('cf-unit').value;
+        const p = parseFloat(document.getElementById('cf-p').value) || 0;
+        const c = parseFloat(document.getElementById('cf-c').value) || 0;
+        const f = parseFloat(document.getElementById('cf-f').value) || 0;
+        if (!name) return;
+
+        const newFood = { id: 'cf_' + Date.now(), name, unit, p, c, f };
+        state.customFoods.push(newFood);
+        saveState();
+        populateFoodSelect();
+        document.getElementById('food-item-select').value = newFood.id;
+        document.getElementById('food-qty-input').value = unit === 'ud' ? 1 : 100;
+        updateFoodPreview();
+        customFoodForm.reset();
+        customFoodForm.classList.add('hidden');
+        showToast(`Alimento "${name}" guardado`);
+      });
+
+      document.getElementById('meals-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-delete-food]');
+        if (!btn) return;
+        const logId = btn.dataset.deleteFood;
+        const dayIdx = state.selectedMacroDay;
+        state.mealLogs[dayIdx] = (state.mealLogs[dayIdx] || []).filter(i => i.logId !== logId);
+        saveState();
+        renderMacrosModule();
+      });
+
+      // ======================================================================
+      // MÓDULO 3: CARRERAS 2027
+      // ======================================================================
+      function formatDateES(isoDate) {
+        const d = new Date(isoDate + 'T00:00:00');
+        return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+      }
+
+      function renderRacesModule() {
+        const container = document.getElementById('races-list');
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const sorted = [...state.races].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+        if (sorted.length === 0) {
+          container.innerHTML = `
+            <div class="card-elevated p-6 md:col-span-2 text-center text-sm text-muted">
+              No hay carreras registradas para 2027. Añade tu primer objetivo arriba.
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = sorted.map(race => {
+          const raceDate = new Date(race.date + 'T00:00:00');
+          const diffDays = Math.ceil((raceDate - today) / (1000 * 60 * 60 * 24));
+          const weeks = Math.floor(Math.abs(diffDays) / 7);
+          const remDays = Math.abs(diffDays) % 7;
+
+          let countdownText = '';
+          if (race.completed) {
+            countdownText = 'Carrera completada';
+          } else if (diffDays > 0) {
+            countdownText = `Faltan ${diffDays} días (${weeks} sem y ${remDays} d)`;
+          } else if (diffDays === 0) {
+            countdownText = '¡Es hoy!';
+          } else {
+            countdownText = `Hace ${Math.abs(diffDays)} días`;
+          }
+
+          const priorityPill = race.priority === 'A'
+            ? '<span class="pill pill-terracotta">Objetivo A</span>'
+            : race.priority === 'B'
+              ? '<span class="pill pill-amber">Objetivo B</span>'
+              : '<span class="pill pill-neutral">Test / Prep.</span>';
+
+          return `
+            <article class="card-elevated p-5 flex flex-col justify-between gap-4 ${race.completed ? 'task-done' : ''}">
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="pill pill-primary">${escapeHtml(race.distance)}${race.km ? ` · ${race.km} km` : ''}</span>
+                    ${priorityPill}
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button
+                      type="button"
+                      class="btn-secondary px-2 py-0.5 text-xs"
+                      data-edit-race="${race.id}"
+                    >Editar</button>
+                    <button
+                      type="button"
+                      class="text-xs hover:underline"
+                      style="color: var(--accent-terracotta);"
+                      data-delete-race="${race.id}"
+                    >Eliminar</button>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 class="task-title text-lg font-extrabold">${escapeHtml(race.name)}</h4>
+                  <p class="text-xs text-muted mt-0.5">${formatDateES(race.date)}</p>
+                </div>
+
+                <p class="font-mono-num text-xs font-semibold" style="color: var(--primary);">
+                  ${countdownText}
+                </p>
+
+                ${race.notes ? `<p class="text-xs text-muted surface-panel px-3 py-2 leading-relaxed">${escapeHtml(race.notes)}</p>` : ''}
+              </div>
+
+              <!-- Completado y tiempo oficial -->
+              <div class="pt-3 border-t divider-line flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <label class="flex items-center gap-2 cursor-pointer text-xs font-semibold">
+                  <input type="checkbox" class="custom-check" data-toggle-race="${race.id}" ${race.completed ? 'checked' : ''} />
+                  <span>Marcar como completada</span>
+                </label>
+
+                <div class="flex items-center gap-2">
+                  <span class="text-xs text-muted">Tiempo oficial:</span>
+                  <input
+                    type="text"
+                    placeholder="Ej. 1:36:40"
+                    value="${escapeHtml(race.officialTime || '')}"
+                    data-race-time="${race.id}"
+                    class="field-input w-28 px-2.5 py-1 text-xs font-mono-num"
+                  />
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('form-add-race').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('race-name').value.trim();
+        const date = document.getElementById('race-date').value;
+        const distance = document.getElementById('race-distance').value;
+        const kmVal = parseFloat(document.getElementById('race-km').value);
+        const priority = document.getElementById('race-priority').value;
+        const notes = document.getElementById('race-notes').value.trim();
+
+        if (!name || !date) return;
+
+        state.races.push({
+          id: 'race_' + Date.now(),
+          name,
+          date,
+          distance,
+          km: isNaN(kmVal) ? null : kmVal,
+          priority,
+          notes,
+          completed: false,
+          officialTime: ''
+        });
+
+        saveState();
+        e.target.reset();
+        document.getElementById('race-date').value = '2027-05-16';
+        renderKPIs();
+        renderRacesModule();
+        showToast(`Carrera "${name}" añadida a 2027`);
+      });
+
+      document.getElementById('races-list').addEventListener('change', (e) => {
+        const target = e.target;
+        if (target.dataset.toggleRace) {
+          const race = state.races.find(r => r.id === target.dataset.toggleRace);
+          if (race) {
+            race.completed = target.checked;
+            saveState();
+            renderKPIs();
+            renderRacesModule();
+          }
+        } else if (target.dataset.raceTime) {
+          const race = state.races.find(r => r.id === target.dataset.raceTime);
+          if (race) {
+            race.officialTime = target.value.trim();
+            saveState();
+          }
+        }
+      });
+
+      // Modal editar carrera
+      const editRaceModal = document.getElementById('modal-edit-race');
+      function openEditRaceModal(raceId) {
+        const race = state.races.find(r => r.id === raceId);
+        if (!race) return;
+        document.getElementById('edit-race-id').value = race.id;
+        document.getElementById('edit-race-name').value = race.name;
+        document.getElementById('edit-race-date').value = race.date;
+        document.getElementById('edit-race-priority').value = race.priority;
+        document.getElementById('edit-race-notes').value = race.notes || '';
+        editRaceModal.classList.remove('hidden');
+      }
+      function closeEditRaceModal() {
+        editRaceModal.classList.add('hidden');
+      }
+      document.getElementById('btn-close-edit-race').addEventListener('click', closeEditRaceModal);
+      document.getElementById('btn-cancel-edit-race').addEventListener('click', closeEditRaceModal);
+
+      document.getElementById('form-edit-race').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('edit-race-id').value;
+        const race = state.races.find(r => r.id === id);
+        if (!race) return;
+        race.name = document.getElementById('edit-race-name').value.trim();
+        race.date = document.getElementById('edit-race-date').value;
+        race.priority = document.getElementById('edit-race-priority').value;
+        race.notes = document.getElementById('edit-race-notes').value.trim();
+        saveState();
+        closeEditRaceModal();
+        renderKPIs();
+        renderRacesModule();
+        showToast('Carrera actualizada');
+      });
+
+      document.getElementById('races-list').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-race]');
+        if (editBtn) {
+          openEditRaceModal(editBtn.dataset.editRace);
+          return;
+        }
+        const delBtn = e.target.closest('[data-delete-race]');
+        if (!delBtn) return;
+        state.races = state.races.filter(r => r.id !== delBtn.dataset.deleteRace);
+        saveState();
+        renderKPIs();
+        renderRacesModule();
+        showToast('Carrera eliminada');
+      });
+
+      // ======================================================================
+      // MÓDULO 5: GUÍA DETALLADA DE ENTRENAMIENTOS (CARRERA Y FUERZA)
+      // ======================================================================
+      function getDetailedWorkoutsCatalog() {
+        const plyo = PLYO_PHASES[state.plyoPhase] || PLYO_PHASES.fase1;
+
+        return {
+          running: [
+            {
+              id: 'run_s1_umbral',
+              category: 'Carrera',
+              badge: 'Semana 1 · Umbral VT2',
+              pillClass: 'pill-terracotta',
+              duration: '45 min',
+              title: 'Carrera — Series Umbral Adaptadas (VT2 / MSSL)',
+              intro: 'Foco en empujar tu segundo umbral ventilatorio (VT2) y tu máximo estado estable de lactato (MSSL) hacia arriba. Adaptamos el volumen a 3 repeticiones para que el bloque encaje al minuto en 45 min respetando calentamiento y aclaramiento final.',
+              blocks: [
+                {
+                  heading: '10 min · Calentamiento',
+                  items: [
+                    'Rodaje progresivo a ritmo VT1 (6:15–6:19/km | 9,5–9,6 km/h en cinta) + movilidad dinámica fluida de tobillo y cadera.'
+                  ]
+                },
+                {
+                  heading: '28 min · Bloque Principal',
+                  items: [
+                    '3 series de 8 minutos a tu ritmo VT2: 4:24/km (13,6 km/h en cinta).',
+                    'Sensaciones y pulso: respiración profunda pero mecánica controlada; las pulsaciones deben estabilizarse cerca de 165–168 lpm.',
+                    'Recuperación: 2 minutos estrictos caminando o en trote levísimo entre series.',
+                    'Alternativas avaladas por tu informe CPET (si dispones de 55–60 min): 3×10 min ligeramente por debajo de VT2 (rec. 3 min), 4×8 min (rec. 2–3 min) o 2×20 min en torno al MSSL.'
+                  ]
+                },
+                {
+                  heading: '7 min · Vuelta a la calma',
+                  items: [
+                    'Trote muy suave a 6:15–6:19/km para facilitar el retorno venoso y acelerar el lavado de lactato.'
+                  ]
+                }
+              ],
+              tip: 'Pre-entreno: 6–8 dátiles pequeños (35–45 g CHO) 45–60 min antes. A 13,6 km/h tu calorimetría marca 100% dependencia de glucógeno.'
+            },
+            {
+              id: 'run_s2_vo2',
+              category: 'Carrera',
+              badge: 'Semana 2 · VO₂máx',
+              pillClass: 'pill-terracotta',
+              duration: '45–55 min',
+              title: 'Carrera — Series VO₂máx (Potencia Aeróbica)',
+              intro: 'El estímulo cardiovascular más exigente del ciclo. Buscamos acumular minutos por encima de 175 lpm (90–100% de tu VO₂máx) para ensanchar el motor aeróbico sin convertirlo en el eje único de la semana.',
+              blocks: [
+                {
+                  heading: '12 min · Calentamiento',
+                  items: [
+                    'Rodaje suave a 6:15–6:19/km + movilidad articular rápida y 2–3 progresivos cortos de 15 s para activar el reclutamiento.'
+                  ]
+                },
+                {
+                  heading: '23–25 min · Bloque Principal',
+                  items: [
+                    '4 series de 4 minutos a 3:55–4:00/km (15,0–15,3 km/h en cinta), buscando acercarte a >175 lpm en la segunda mitad de cada serie.',
+                    'Recuperación: 3 minutos de trote lentísimo o caminando entre repeticiones para garantizar calidad en la siguiente serie.',
+                    'Alternativa HIIT clásico de tu informe CPET: 5×3 minutos al 95–100% de la velocidad asociada al VO₂máx (rec. 3 minutos).'
+                  ]
+                },
+                {
+                  heading: '10 min · Vuelta a la calma',
+                  items: [
+                    'Rodaje muy suave a 6:15–6:19/km dejando bajar el pulso progresivamente.'
+                  ]
+                }
+              ],
+              tip: 'IMT opcional: calentamiento inspiratorio agudo suave (2×30 al 40% PIM sin fatiga) 15 min antes. Nunca sesión pesada de IMT justo antes de correr.'
+            },
+            {
+              id: 'run_s3_tempo',
+              category: 'Carrera',
+              badge: 'Semana 3 · Tempo',
+              pillClass: 'pill-amber',
+              duration: '35–45 min',
+              title: 'Carrera — Resistencia Específica (Tempo Run)',
+              intro: 'Sesión continua sostenida justo por debajo del segundo umbral. Enseña al músculo a sostener ritmos exigentes con aclaramiento constante de lactato, transfiriendo directamente al ritmo de Media Maratón.',
+              blocks: [
+                {
+                  heading: '8–10 min · Calentamiento',
+                  items: [
+                    'Rodaje suave a ritmo VT1 (6:15–6:19/km | ≤132 lpm) + movilidad dinámica.'
+                  ]
+                },
+                {
+                  heading: '20–25 min · Bloque Principal',
+                  items: [
+                    'Bloque continuo a ritmo Tempo: 4:36–4:48/km (12,5–13,0 km/h en cinta).',
+                    'Frecuencia cardíaca objetivo: zona alta estable en 158–164 lpm sin llegar a disparar la hiperventilación del VT2.'
+                  ]
+                },
+                {
+                  heading: '7–10 min · Vuelta a la calma',
+                  items: [
+                    'Rodaje suave a 6:15–6:19/km soltando zancada.'
+                  ]
+                }
+              ],
+              tip: 'Mantén la cadencia cerca de tus 170 spm y evita salir más rápido de 4:36/km en los primeros 5 minutos.'
+            },
+            {
+              id: 'run_s4_vam',
+              category: 'Carrera',
+              badge: 'Semana 4 · Potencia VAM',
+              pillClass: 'pill-terracotta',
+              duration: '45 min',
+              title: 'Carrera — Potencia y Economía (Microintervalos VAM)',
+              intro: 'Atacamos directamente las fibras rápidas. Al ser intervalos muy cortos (30 segundos), generas alta potencia por zancada y mejoras tu economía de carrera con menor fatiga periférica y sin lactato excesivo.',
+              blocks: [
+                {
+                  heading: '12 min · Calentamiento',
+                  items: [
+                    'Rodaje a ritmo VT1 (6:15–6:19/km) + movilidad dinámica y activación de tobillo.'
+                  ]
+                },
+                {
+                  heading: '22 min · Bloque Principal',
+                  items: [
+                    '4 bloques compuestos por: (4 series de 30 segundos de trabajo / 30 segundos de recuperación).',
+                    'Ritmo de trabajo: sobre tu VAM real de laboratorio, a 3:30–3:38/km (16,5–17,1 km/h). Si lo haces en cuestas, esfuerzo 9/10 buscando máxima amplitud de zancada.',
+                    'Recuperación entre series (30"): trote lentísimo o caminando.',
+                    'Recuperación entre bloques: 2 minutos caminando hasta asegurar que el pulso baja de 140 lpm antes del siguiente bloque.',
+                    'Alternativa microintervalos CPET: 3 bloques de 10×(30" rápidos / 15" suaves) o 2 bloques de 10×(40"/20").'
+                  ]
+                },
+                {
+                  heading: '11 min · Vuelta a la calma',
+                  items: [
+                    'Rodaje muy suave a 6:15–6:19/km.'
+                  ]
+                }
+              ],
+              tip: 'Prioriza una técnica reactiva y limpia en cada tramo de 30 segundos; si la zancada se colapsa, reduce 3–5 s/km antes que perder postura.'
+            },
+            {
+              id: 'run_s5_2000',
+              category: 'Carrera',
+              badge: 'Semana 5 · Fatiga 21k',
+              pillClass: 'pill-terracotta',
+              duration: '45 min',
+              title: 'Carrera — Series Fatiga 21k (3×2000 m)',
+              intro: 'Sesión milimétrica para simular la fatiga muscular específica de Media Maratón. Para encajar los 31 minutos netos de series y descansos en 45 min, el calentamiento y enfriamiento son breves pero muy concentrados.',
+              blocks: [
+                {
+                  heading: '7 min · Calentamiento',
+                  items: [
+                    'Rodaje a ritmo VT1 (6:15–6:19/km) + movilidad dinámica fluida.'
+                  ]
+                },
+                {
+                  heading: '31 min · Bloque Principal',
+                  items: [
+                    '3 series de 2.000 metros a tu ritmo objetivo de Media Maratón: 4:30–4:36/km.',
+                    'Disciplina de ritmo: clava el paso desde el primer kilómetro; la fatiga debe llegar por la distancia acumulada, no por pasarte de velocidad.',
+                    'Recuperación: 2 minutos estrictos caminando entre cada 2000 m para lavar lactato rápido.'
+                  ]
+                },
+                {
+                  heading: '7 min · Vuelta a la calma',
+                  items: [
+                    'Trote muy suave a 6:15–6:19/km.'
+                  ]
+                }
+              ],
+              tip: 'Ideal ubicarla en lunes o con piernas frescas y glucógeno lleno tras descanso. 6–8 dátiles pequeños 45–60 min antes.'
+            },
+            {
+              id: 'run_z2_base',
+              category: 'Carrera',
+              badge: 'Base Aeróbica · VT1',
+              pillClass: 'pill-primary',
+              duration: '45–60 min',
+              title: 'Carrera — Rodaje Aeróbico de Base (Prioridad nº 1 CPET)',
+              intro: 'El pilar de tu planificación. Actúa como lavado circulatorio tras el gimnasio y estimula la densidad mitocondrial, la capilarización y la oxidación de grasas para desplazar tu VT1 desde 9,6 km/h hacia >11–12 km/h.',
+              blocks: [
+                {
+                  heading: '45–60 min continuos · Bloque Único',
+                  items: [
+                    'Ritmo estricto en VT1: 6:15–6:19/km (9,5–9,6 km/h en cinta).',
+                    'Métrica reina: vigila en tu Apple Watch SE que la banda Polar H10 se mantenga estable en 131–132 lpm (nunca por encima de 135 lpm en los primeros 40 min).',
+                    'Objetivo semanal global: sumar entre 3 y 5 horas por debajo de VT1 (puedes complementar con bicicleta, remo o elíptica suave si notas carga articular).'
+                  ]
+                }
+              ],
+              tip: 'Pre-entreno: 0 a 3 dátiles pequeños (~15–20 g CHO). Hacer algún rodaje corto de 30–45 min solo con agua o café ayuda a desplazar tu punto de cruce metabólico (6 km/h).'
+            },
+            {
+              id: 'run_long_z2',
+              category: 'Carrera',
+              badge: 'Tirada Larga · 21k',
+              pillClass: 'pill-terracotta',
+              duration: '75–100 min (15 km)',
+              title: 'Carrera — Tirada Larga de Base en Zona 2',
+              intro: 'Construye el chasis tendinoso y obliga al músculo a optimizar las enzimas oxidativas conforme desciende el glucógeno local. Además, sirve de ensayo real de hidratación y estómago para la Media Maratón del 31/01 y abril.',
+              blocks: [
+                {
+                  heading: 'Desarrollo (Ej. 15 km ≈ 1h 35\')',
+                  items: [
+                    'Salida estricta a 6:15–6:19/km buscando tus 131–132 lpm en el Polar H10.',
+                    'Gestión de la deriva cardíaca: a partir del km 10–12 es normal que el pulso suba a 138–142 lpm al mismo ritmo; no te preocupes, simplemente no aceleres.',
+                    'Ensayo nutricional obligatorio: toma 1 gel 226ers High Fructose (55 g CHO) sobre el minuto 45–50 con agua (en el 21k del 31/01 a 5:30/km: 1 gel cada 30–35 min, 3 geles en total).'
+                  ]
+                }
+              ],
+              tip: 'Excepción calórica: no intentes meter todo el gasto en 2.450 kcal hoy. Suma los geles intra-entreno y añade +200–300 kcal extra de carbohidratos en las comidas posteriores.'
+            },
+            {
+              id: 'run_recovery',
+              category: 'Carrera',
+              badge: 'Recuperación Activa',
+              pillClass: 'pill-primary',
+              duration: '30–40 min',
+              title: 'Carrera — Rodaje Terapéutico / Recuperación Activa',
+              intro: 'Sesión corta de oxigenación diseñada para soltar piernas tras una tirada larga o al cierre de una semana con 4 días consecutivos de carga mecánica y metabólica.',
+              blocks: [
+                {
+                  heading: '30–40 min continuos',
+                  items: [
+                    'Ritmo muy suave a 6:15–6:19/km (o incluso algo más lento si notas las piernas densas).',
+                    'Único objetivo: mover sangre y acelerar la recuperación tisular sin superar las 131–132 lpm.'
+                  ]
+                }
+              ],
+              tip: 'Si las piernas amanecen muy cargadas tras 15 km o peso muerto, prima siempre las sensaciones y mantener el pulso por debajo de 130 lpm sobre el ritmo del reloj.'
+            },
+            {
+              id: 'run_readapt',
+              category: 'Carrera',
+              badge: 'Readaptación',
+              pillClass: 'pill-neutral',
+              duration: '45 min',
+              title: 'Carrera — Despertar Neuromuscular (Fartlek Suave post-parón)',
+              intro: 'Úsala al volver tras semanas con poco volumen o parón. Introduce cambios de ritmo controlados en Zona 3 para activar fibras rápidas sin acumular lactato ni agredir los tendones.',
+              blocks: [
+                {
+                  heading: '15 min · Calentamiento',
+                  items: ['Rodaje a ritmo VT1 (6:15–6:19/km | 9,5 km/h) + movilidad dinámica.']
+                },
+                {
+                  heading: '18 min · Bloque Principal',
+                  items: [
+                    '6 series de (1 minuto a ritmo Tempo suave 4:45/km | 12,6 km/h / 2 minutos de recuperación a VT1 6:19/km | 9,5 km/h).',
+                    'Busca zancada fluida, alta reactividad y cero sensación de agobio.'
+                  ]
+                },
+                {
+                  heading: '12 min · Vuelta a la calma',
+                  items: ['Rodaje suave a 6:15–6:19/km.']
+                }
+              ],
+              tip: 'Pre-entreno: 3 dátiles pequeños son suficientes.'
+            }
+          ],
+          strength: [
+            {
+              id: 'str_a1',
+              category: 'Fuerza',
+              badge: 'Microciclo A · Día 1',
+              pillClass: 'pill-amber',
+              duration: '45 min',
+              title: 'Fuerza 1 — Microciclo A (Rodilla Bilateral + Empuje Horizontal)',
+              intro: 'Consolidamos la estructura del tren inferior empujando kilos pesados con máxima calidad neural. Respetar estrictamente los 2 minutos de descanso entre series es innegociable para mover bien tus 78,5 kg y ganar fuerza/economía sin hipertrofia innecesaria.',
+              blocks: [
+                {
+                  heading: 'Calentamiento + Pliometría (8–10 min)',
+                  items: [
+                    'Movilidad de tobillo y cadera + 2 series de aproximación progresivas con la barra.',
+                    'Bloque Pliométrico activo (' + plyo.label + '): ' + plyo.f1 + '.'
+                  ]
+                },
+                {
+                  heading: 'Bloque 1 · Fuerza Máxima MMII (Dominante Rodilla Bilateral)',
+                  items: [
+                    'Sentadilla Trasera: 4 series de 4 repeticiones pesadas (80–85% de tu 1RM).',
+                    'Ejecución: bajada excéntrica controlada en 2 segundos y subida explosiva a máxima velocidad intencional.',
+                    'Descanso: 2 minutos estrictos entre series. (Si arrastras fatiga de una tirada larga reciente, ajusta al 75–80% con RIR 2–3).'
+                  ]
+                },
+                {
+                  heading: 'Bloque 2 · Empuje Horizontal y Core (Superserie)',
+                  items: [
+                    'A1. Press con mancuernas en banco plano (Pectoral / Hombro): 4 series de 8 repeticiones (RIR 2).',
+                    'A2. Plancha Frontal (Core anti-extensión): 4 series de 40 segundos, activando fuerte glúteos y cuádriceps.',
+                    'Descanso: 90 segundos tras completar ambos ejercicios.'
+                  ]
+                }
+              ],
+              tip: 'Nutrición: 3 dátiles pequeños (~15–20 g CHO) 20–30 min antes son suficientes; prioriza 20–40 g de proteína tras la sesión.'
+            },
+            {
+              id: 'str_a2',
+              category: 'Fuerza',
+              badge: 'Microciclo A · Día 2',
+              pillClass: 'pill-amber',
+              duration: '45 min',
+              title: 'Fuerza 2 — Microciclo A (Cadera Unilateral + Tracción Vertical)',
+              intro: 'Trabajo asimétrico enfocado en isquiotibiales y glúteos para compensar la carga simétrica del Día 1 y blindar la cadena posterior frente a roturas fibrilares, sumado a tracción vertical para la higiene postural al correr.',
+              blocks: [
+                {
+                  heading: 'Calentamiento Reactivo (5–7 min)',
+                  items: [
+                    'Movilidad dinámica de cadera y activación de glúteo.',
+                    'Bloque Pliométrico activo (' + plyo.label + '): ' + plyo.f2 + '.'
+                  ]
+                },
+                {
+                  heading: 'Bloque 1 · Dominante Cadera Unilateral',
+                  items: [
+                    'Peso Muerto a una pierna (con mancuernas) o Hip Thrust unilateral: 4 series de 6 repeticiones pesadas por pierna.',
+                    'Controla la estabilidad pélvica (sin rotar la cadera) y extiende potente con el glúteo.',
+                    'Descanso: 90 segundos a 2 minutos estrictos entre series.'
+                  ]
+                },
+                {
+                  heading: 'Bloque 2 · Tracción Vertical y Core Estabilidad (Superserie)',
+                  items: [
+                    'B1. Dominadas o Remo Invertido (Espalda): 4 series de 8 repeticiones (RIR 1–2).',
+                    'B2. Press Pallof con goma elástica o polea (Core anti-rotación): 4 series de 10 repeticiones por lado.',
+                    'Descanso: 90 segundos tras completar ambos ejercicios.'
+                  ]
+                }
+              ],
+              tip: 'Evita hacer esta sesión el día inmediatamente anterior a unas series de VO₂máx o 3×2000m para no llegar con los isquios fatigados.'
+            },
+            {
+              id: 'str_b1',
+              category: 'Fuerza',
+              badge: 'Microciclo B · Día 1',
+              pillClass: 'pill-amber',
+              duration: '45 min',
+              title: 'Fuerza 1 — Microciclo B (Cadena Posterior Bilateral + Empuje Vertical)',
+              intro: 'Protagonismo absoluto para isquios y glúteos con carga bilateral pesada. Mejora la rigidez musculotendinosa posterior y la capacidad de propulsión en carrera manteniendo el sistema nervioso fresco gracias a los 2 minutos de descanso.',
+              blocks: [
+                {
+                  heading: 'Calentamiento + Pliometría (8–10 min)',
+                  items: [
+                    'Movilidad de cadera, patrón de bisagra y 2 series de aproximación progresivas.',
+                    'Bloque Pliométrico activo (' + plyo.label + '): ' + plyo.f1 + '.'
+                  ]
+                },
+                {
+                  heading: 'Bloque 1 · Fuerza Máxima Cadena Posterior',
+                  items: [
+                    'Peso Muerto Rumano (Bilateral): 4 series de 6 repeticiones pesadas al 80% de tu 1RM (RIR 2).',
+                    'Ejecución: controla la fase excéntrica sintiendo el estiramiento del isquio con espalda neutra y sube potente desde la cadera.',
+                    'Descanso: 2 minutos estrictos entre series.'
+                  ]
+                },
+                {
+                  heading: 'Bloque 2 · Empuje Vertical y Core Dinámico (Superserie)',
+                  items: [
+                    'A1. Press Militar con mancuernas o barra (Hombro): 4 series de 8 repeticiones (RIR 2).',
+                    'A2. Dead Bug o Bicho Muerto (Core anti-extensión dinámico): 4 series de 12 repeticiones alternas controlando la zona lumbar.',
+                    'Descanso: 90 segundos tras completar ambos ejercicios.'
+                  ]
+                }
+              ],
+              tip: 'Al día siguiente notarás las piernas densas por el trabajo excéntrico de isquios: es el momento perfecto para un rodaje suave VT1 (≤132 lpm).'
+            },
+            {
+              id: 'str_b2',
+              category: 'Fuerza',
+              badge: 'Microciclo B · Día 2',
+              pillClass: 'pill-amber',
+              duration: '45 min',
+              title: 'Fuerza 2 — Microciclo B (Rodilla Unilateral + Tracción Horizontal)',
+              intro: 'Cerramos el microciclo corrigiendo asimetrías de cuádriceps y estabilidad en fase de apoyo unipodal (clave en cada zancada de carrera) y reforzando la musculatura dorsal para evitar el cierre de hombros con la fatiga.',
+              blocks: [
+                {
+                  heading: 'Calentamiento Reactivo (5–7 min)',
+                  items: [
+                    'Movilidad de tobillo y cadera.',
+                    'Bloque Pliométrico activo (' + plyo.label + '): ' + plyo.f2 + '.'
+                  ]
+                },
+                {
+                  heading: 'Bloque 1 · Dominante Rodilla Unilateral',
+                  items: [
+                    'Sentadilla Búlgara o Step-ups pesados a cajón: 4 series de 6 repeticiones pesadas por pierna (RIR 2).',
+                    'Mantén la rodilla alineada con el segundo dedo del pie y empuja el suelo con explosividad.',
+                    'Descanso: 90 segundos a 2 minutos entre series.'
+                  ]
+                },
+                {
+                  heading: 'Bloque 2 · Tracción Horizontal y Core Estabilidad (Superserie)',
+                  items: [
+                    'B1. Remo con barra o mancuernas (Espalda): 4 series de 8 repeticiones pesadas.',
+                    'B2. Plancha lateral (Core anti-flexión lateral / glúteo medio): 4 series de 30 segundos por lado.',
+                    'Descanso: 90 segundos tras completar ambos ejercicios.'
+                  ]
+                }
+              ],
+              tip: 'Prioriza un tiempo de contacto breve en la pliometría inicial y técnica limpia en cada repetición unilateral.'
+            },
+            {
+              id: 'str_readapt',
+              category: 'Fuerza',
+              badge: 'Variante · Readaptación',
+              pillClass: 'pill-neutral',
+              duration: '45 min',
+              title: 'Fuerza — Ajuste de Readaptación (Post-parón o Fatiga Alta)',
+              intro: 'Cuando vuelvas tras 2–3 semanas irregulares o en semana de descarga pre-competición, mantenemos exactamente los mismos patrones de Microciclo A o B pero reducimos el volumen a 3 series y dejamos margen de repeticiones para evitar DOMS severos.',
+              blocks: [
+                {
+                  heading: 'Ajuste de Calentamiento y Pliometría',
+                  items: [
+                    'Movilidad articular + 2 series de aproximación ligeras.',
+                    'Pliometría reducida de bajo impacto: 3×10 Pogo Jumps rápidos de tobillo (priorizando contacto breve sobre altura).'
+                  ]
+                },
+                {
+                  heading: 'Ajuste de Cargas y Volumen',
+                  items: [
+                    'Bloque 1 (Sentadilla / Peso Muerto / Unilateral): bajar de 4 a 3 series (ej. Sentadilla 3×5 al 70–75% 1RM, RIR 3; Unilateral 3×6–8, RIR 2–3).',
+                    'Bloque 2 (Empuje / Tracción + Core): 3 series de 8–10 reps (RIR 2–3) y planchas de 35 s.',
+                    'Descansos: mantener 2 minutos en Bloque 1 y 90 segundos en Bloque 2.'
+                  ]
+                }
+              ],
+              tip: 'Con 1 semana de readaptación tu tejido conectivo queda listo para volver al 100% de las 4 series la semana siguiente.'
+            }
+          ]
+        };
+      }
+
+      // Emparejar cada día de la semana actual con su explicación completa
+      function matchDayToGuideSession(day, catalog) {
+        const title = (day.workoutTitle || '').toLowerCase();
+        const details = (day.workoutDetails || '').toLowerCase();
+        const text = title + ' ' + details;
+
+        if (day.type === 'Fuerza') {
+          if (text.includes('microciclo a') && (text.includes('fuerza 1') || text.includes('sentadilla trasera') || text.includes('rodilla bilateral'))) {
+            return catalog.strength.find(s => s.id === 'str_a1');
+          }
+          if (text.includes('microciclo a') && (text.includes('fuerza 2') || text.includes('cadera unilateral') || text.includes('pallof'))) {
+            return catalog.strength.find(s => s.id === 'str_a2');
+          }
+          if (text.includes('microciclo b') && (text.includes('fuerza 1') || text.includes('rumano') || text.includes('cadena posterior'))) {
+            return catalog.strength.find(s => s.id === 'str_b1');
+          }
+          if (text.includes('microciclo b') && (text.includes('fuerza 2') || text.includes('búlgara') || text.includes('rodilla unilateral'))) {
+            return catalog.strength.find(s => s.id === 'str_b2');
+          }
+          return catalog.strength.find(s => s.id === 'str_a1');
+        }
+
+        if (day.type === 'Tirada Larga') {
+          return catalog.running.find(r => r.id === 'run_long_z2');
+        }
+
+        if (day.type === 'Series / Calidad') {
+          if (text.includes('umbral') || text.includes('vt2') || text.includes('3×8')) return catalog.running.find(r => r.id === 'run_s1_umbral');
+          if (text.includes('vo₂') || text.includes('vo2') || text.includes('4×4')) return catalog.running.find(r => r.id === 'run_s2_vo2');
+          if (text.includes('tempo') || text.includes('4:36–4:48')) return catalog.running.find(r => r.id === 'run_s3_tempo');
+          if (text.includes('vam') || text.includes('30"') || text.includes('potencia')) return catalog.running.find(r => r.id === 'run_s4_vam');
+          if (text.includes('2000') || text.includes('fatiga 21k')) return catalog.running.find(r => r.id === 'run_s5_2000');
+          if (text.includes('fartlek') || text.includes('readapt')) return catalog.running.find(r => r.id === 'run_readapt');
+          return catalog.running.find(r => r.id === 'run_s1_umbral');
+        }
+
+        if (day.type === 'Rodaje Suave') {
+          if (text.includes('recuperación') || text.includes('terapéutico') || text.includes('30 min') || text.includes('post-15')) {
+            return catalog.running.find(r => r.id === 'run_recovery');
+          }
+          return catalog.running.find(r => r.id === 'run_z2_base');
+        }
+
+        return null;
+      }
+
+      function renderGuideCardHtml(session, dayHeaderInfo) {
+        const cardIdAttr = dayHeaderInfo ? `id="guide-week-day-${dayHeaderInfo.idx}"` : '';
+        const dayTag = dayHeaderInfo
+          ? `<span class="pill pill-primary">${escapeHtml(dayHeaderInfo.dayName)}</span>`
+          : '';
+        const doneTag = dayHeaderInfo && dayHeaderInfo.done
+          ? `<span class="pill pill-primary">Completado</span>`
+          : '';
+
+        return `
+          <article ${cardIdAttr} class="card-elevated p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b divider-line pb-3">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  ${dayTag}
+                  <span class="pill ${session.pillClass}">${escapeHtml(session.badge)}</span>
+                  <span class="pill pill-neutral font-mono-num">${escapeHtml(session.duration)}</span>
+                  ${doneTag}
+                </div>
+                <h3 class="text-base sm:text-lg font-extrabold">${escapeHtml(dayHeaderInfo ? dayHeaderInfo.customTitle : session.title)}</h3>
+              </div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-muted">${escapeHtml(session.category)}</span>
+            </div>
+
+            <p class="text-xs sm:text-sm text-muted leading-relaxed">${escapeHtml(session.intro)}</p>
+
+            <div class="grid grid-cols-1 ${session.blocks.length >= 3 ? 'lg:grid-cols-3' : session.blocks.length === 2 ? 'lg:grid-cols-2' : ''} gap-3">
+              ${session.blocks.map(block => `
+                <div class="surface-panel p-4 space-y-2">
+                  <h4 class="text-xs font-bold uppercase tracking-wider" style="color: var(--primary);">${escapeHtml(block.heading)}</h4>
+                  <ul class="space-y-1.5 text-xs leading-relaxed">
+                    ${block.items.map(it => `
+                      <li class="flex items-start gap-2">
+                        <span class="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0" style="background-color: var(--primary);"></span>
+                        <span>${escapeHtml(it)}</span>
+                      </li>
+                    `).join('')}
+                  </ul>
+                </div>
+              `).join('')}
+            </div>
+
+            ${session.tip ? `
+              <div class="rounded-xl px-3.5 py-2.5 text-xs flex items-start gap-2" style="background-color: var(--primary-soft);">
+                <strong class="shrink-0" style="color: var(--primary);">Clave práctica:</strong>
+                <span class="leading-relaxed">${escapeHtml(session.tip)}</span>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }
+
+      function renderGuideModule() {
+        const filter = state.guideFilter || 'week';
+        const plyo = PLYO_PHASES[state.plyoPhase] || PLYO_PHASES.fase1;
+        document.getElementById('guide-plyo-badge').textContent = `Pliometría: ${plyo.label}`;
+
+        document.querySelectorAll('.guide-filter-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.guideFilter === filter);
+        });
+
+        const catalog = getDetailedWorkoutsCatalog();
+        const container = document.getElementById('guide-content');
+
+        if (filter === 'week') {
+          container.innerHTML = state.days.map((day, idx) => {
+            const matched = matchDayToGuideSession(day, catalog);
+            if (!matched) {
+              return `
+                <article id="guide-week-day-${idx}" class="card-elevated p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                      <span class="pill pill-primary">${escapeHtml(day.name)}</span>
+                      <span class="pill pill-neutral">${escapeHtml(day.type)}</span>
+                    </div>
+                    <h3 class="text-base font-bold">${escapeHtml(day.workoutTitle)}</h3>
+                    <p class="text-xs text-muted">${escapeHtml(day.workoutDetails)}</p>
+                  </div>
+                  <div class="text-xs font-mono-num text-muted shrink-0">
+                    Sueño obj: ${Number(day.sleepTarget).toFixed(1)}h · IMT diario
+                  </div>
+                </article>
+              `;
+            }
+            return renderGuideCardHtml(matched, {
+              idx,
+              dayName: day.name,
+              customTitle: day.workoutTitle,
+              done: day.workoutDone
+            });
+          }).join('');
+        } else if (filter === 'running') {
+          container.innerHTML = catalog.running.map(s => renderGuideCardHtml(s, null)).join('');
+        } else if (filter === 'strength') {
+          container.innerHTML = catalog.strength.map(s => renderGuideCardHtml(s, null)).join('');
+        } else {
+          const runHeader = `
+            <div class="flex items-center gap-2.5 pt-2">
+              <div class="title-accent-bar h-6"></div>
+              <h3 class="text-lg font-extrabold">Sesiones de Carrera (Ciclo 5 Semanas + Base y Tirada Larga)</h3>
+            </div>
+          `;
+          const strHeader = `
+            <div class="flex items-center gap-2.5 pt-4">
+              <div class="title-accent-bar h-6" style="background-color: var(--accent-amber);"></div>
+              <h3 class="text-lg font-extrabold">Sesiones de Fuerza (Microciclo A, Microciclo B y Readaptación)</h3>
+            </div>
+          `;
+          container.innerHTML =
+            runHeader +
+            catalog.running.map(s => renderGuideCardHtml(s, null)).join('') +
+            strHeader +
+            catalog.strength.map(s => renderGuideCardHtml(s, null)).join('');
+        }
+      }
+
+      document.querySelectorAll('.guide-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.guideFilter = btn.dataset.guideFilter;
+          saveState();
+          renderGuideModule();
+        });
+      });
+
+      // ======================================================================
+      // INICIALIZACIÓN
+      // ======================================================================
+      function init() {
+        applyTheme();
+        renderHeaderSummary();
+        populateFoodSelect();
+
+        document.getElementById('week-template-select').value = state.selectedTemplate || 'current_15k';
+        document.getElementById('plyo-phase-select').value = state.plyoPhase || 'fase1';
+
+        renderKPIs();
+        renderCalendar();
+
+        document.querySelectorAll('.day-filter-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.day === String(state.calendarFilter));
+        });
+
+        switchTab(state.activeTab || 'calendar');
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
